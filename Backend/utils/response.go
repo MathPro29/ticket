@@ -75,6 +75,10 @@ func ErrorWithDetails(c *gin.Context, status int, code string, message string, d
 	})
 }
 
+func NoDataFound(c *gin.Context) {
+	Error(c, http.StatusNotFound, "NO_DATA_FOUND", "no data found")
+}
+
 func BadRequest(c *gin.Context, message string) {
 	Error(c, http.StatusBadRequest, "BAD_REQUEST", message)
 }

@@ -43,12 +43,16 @@ func main() {
 	defaultRoles := []models.Role{
 		{RoleName: "user"},
 		{RoleName: "admin"},
+		{RoleName: "superadmin"},
 	}
 	if err := db.FirstOrCreate(&defaultRoles[0], models.Role{RoleName: defaultRoles[0].RoleName}).Error; err != nil {
 		log.Fatalf("seed role user failed: %v", err)
 	}
 	if err := db.FirstOrCreate(&defaultRoles[1], models.Role{RoleName: defaultRoles[1].RoleName}).Error; err != nil {
 		log.Fatalf("seed role admin failed: %v", err)
+	}
+	if err := db.FirstOrCreate(&defaultRoles[2], models.Role{RoleName: defaultRoles[2].RoleName}).Error; err != nil {
+		log.Fatalf("seed role superadmin failed: %v", err)
 	}
 
 	router := gin.Default()
@@ -59,6 +63,13 @@ func main() {
 	routes.RegisterTodoRoutes(router, db, env)
 	routes.RegisterUploadRoutes(router, env)
 	routes.RegisterTicketRoutes(router, db, env)
+	
+	// Private Route to give admin access to user
+	privateAdmin := router.Group("/admin")
+	privateAdmin.Use(middleware.AuthMiddleware(env.JWTSecret))
+	privateAdmin.Use(middleware.IsAdminOrSuperadmin())
+	privateAdmin.POST("/give-admin-access", handler.GiveAdminAccess)
+
 
 	if err := router.Run(":" + env.AppPort); err != nil {
 		log.Fatalf("server stopped: %v", err)

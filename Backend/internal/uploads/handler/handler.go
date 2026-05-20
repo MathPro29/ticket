@@ -20,9 +20,10 @@ func NewHandler(usecase uploadusecase.Usecase) *Handler {
 }
 
 func (h *Handler) UploadFile(c *gin.Context) {
+
 	fileHeader, err := c.FormFile("file")
 	if err != nil || fileHeader == nil {
-		utils.BadRequest(c, "file is required")
+		utils.Error(c, http.StatusBadRequest, "UPLOAD_FAILED", "file is required")
 		return
 	}
 

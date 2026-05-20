@@ -38,3 +38,8 @@ type AuthTokenResponse struct {
 	ExpiresIn        int64  `json:"expiresIn"`
 	RefreshExpiresIn int64  `json:"refreshExpiresIn,omitempty"`
 }
+
+type GiveAdminAccess struct{
+	UserID uint `json:"userId" binding:"required"`
+	RoleID uint `json:"roleId" binding:"required"`
+}

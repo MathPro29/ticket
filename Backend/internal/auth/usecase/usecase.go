@@ -87,11 +87,16 @@ func (u *usecase) Login(req dto.LoginRequest) (*dto.AuthTokenResponse, error) {
 		return nil, ErrInvalidCredential
 	}
 
-	accessToken, err := utils.GenerateToken(user.ID, user.Email, utils.TokenTypeAccess, u.jwtSecret, u.accessTokenExpiresIn)
+	roleName := ""
+	if user.Role != nil {
+		roleName = user.Role.RoleName
+	}
+
+	accessToken, err := utils.GenerateToken(user.ID, user.Email, roleName, user.RoleID, utils.TokenTypeAccess, u.jwtSecret, u.accessTokenExpiresIn)
 	if err != nil {
 		return nil, err
 	}
-	refreshToken, err := utils.GenerateToken(user.ID, user.Email, utils.TokenTypeRefresh, u.jwtSecret, u.refreshTokenExpiresIn)
+	refreshToken, err := utils.GenerateToken(user.ID, user.Email, roleName, user.RoleID, utils.TokenTypeRefresh, u.jwtSecret, u.refreshTokenExpiresIn)
 	if err != nil {
 		return nil, err
 	}
@@ -114,7 +119,7 @@ func (u *usecase) RefreshToken(refreshToken string) (*dto.AuthTokenResponse, err
 		return nil, ErrInvalidRefreshToken
 	}
 
-	accessToken, err := utils.GenerateToken(claims.UserID, claims.Email, utils.TokenTypeAccess, u.jwtSecret, u.accessTokenExpiresIn)
+	accessToken, err := utils.GenerateToken(claims.UserID, claims.Email, claims.Role, claims.RoleID, utils.TokenTypeAccess, u.jwtSecret, u.accessTokenExpiresIn)
 	if err != nil {
 		return nil, err
 	}

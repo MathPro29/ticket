@@ -14,5 +14,5 @@ type Tickets struct {
 	Status       *TicketStatuses `json:"status" gorm:"foreignKey:StatusID;references:ID"`
 	Subject      string          `json:"subject" gorm:"not null"`
 	Description  string          `json:"description" gorm:"not null"`
-	ClosedReason string          `json:"closedReason" gorm:"-"`
+	ClosedReason string          `json:"closedReason" gorm:"type:text"`
 }

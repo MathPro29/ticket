@@ -1,8 +1,8 @@
 package middleware
 
 import (
+	"net/http"
 	"strings"
-
 	"ticket-system-api/utils"
 
 	"github.com/gin-gonic/gin"
@@ -11,6 +11,8 @@ import (
 const (
 	ContextUserID = "userId"
 	ContextEmail  = "email"
+	ContextRole   = "role"
+	ContextRoleID = "roleId"
 )
 
 func AuthMiddleware(jwtSecret string) gin.HandlerFunc {
@@ -43,6 +45,8 @@ func AuthMiddleware(jwtSecret string) gin.HandlerFunc {
 
 		c.Set(ContextUserID, claims.UserID)
 		c.Set(ContextEmail, claims.Email)
+		c.Set(ContextRole, claims.Role)
+		c.Set(ContextRoleID, claims.RoleID)
 		c.Next()
 	}
 }
@@ -54,4 +58,44 @@ func CurrentUserID(c *gin.Context) (uint, bool) {
 	}
 	userID, ok := value.(uint)
 	return userID, ok
+}
+
+// admin and superadmin can access all tickets
+
+func IsAdminOrSuperadmin(c *gin.Context) bool {
+	role, ok := c.Get(ContextRole)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		c.Abort()
+		return false
+	}
+	if toString(role) == "user" {
+		c.Abort()
+		return false
+	}
+	return toString(role) == "admin" || toString(role) == "superadmin"
+}
+
+// user can only access ticket which is created by him
+func CanAccessTicket(c *gin.Context, ticketUserID uint) bool {
+	if IsAdminOrSuperadmin(c) {
+		return true
+	}
+
+	userID, ok := CurrentUserID(c)
+	if !ok {
+		return false
+	}
+
+	role, ok := c.Get(ContextRole)
+	if !ok {
+		return false
+	}
+
+	return toString(role) == "user" && userID == ticketUserID
+}
+
+func toString(value interface{}) string {
+	str, _ := value.(string)
+	return str
 }
