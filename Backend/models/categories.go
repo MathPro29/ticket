@@ -4,5 +4,5 @@ import "gorm.io/gorm"
 
 type Categories struct {
 	gorm.Model
-	CategoryName string `gorm:"not null"`
+	CategoryName string `json:"categoryName" gorm:"not null"`
 }

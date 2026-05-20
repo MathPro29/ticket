@@ -4,12 +4,12 @@ import "gorm.io/gorm"
 
 type TicketAttachments struct {
 	gorm.Model
-	TicketID uint     `gorm:"not null;index"`
-	UserID   uint     `gorm:"not null;index"`
-	FilePath string   `gorm:"not null"`
-	FileName string   `gorm:"not null"`
-	FileSize int64    `gorm:"not null"`
-	FileType string   `gorm:"not null"`
-	Ticket   *Tickets `gorm:"foreignKey:TicketID;references:ID"`
+	TicketID uint     `json:"ticketId" gorm:"not null;index"`
+	UserID   uint     `json:"userId" gorm:"not null;index"`
+	FilePath string   `json:"filePath" gorm:"not null"`
+	FileName string   `json:"fileName" gorm:"not null"`
+	FileSize int64    `json:"fileSize" gorm:"not null"`
+	FileType string   `json:"fileType" gorm:"not null"`
+	Ticket   *Tickets `json:"ticket" gorm:"foreignKey:TicketID;references:ID"`
 	User     *User    `gorm:"foreignKey:UserID;references:ID"`
 }

@@ -4,5 +4,5 @@ import "gorm.io/gorm"
 
 type TicketStatuses struct {
 	gorm.Model
-	StatusName string `gorm:"not null"`
+	StatusName string `json:"statusName" gorm:"not null"`
 }
