@@ -1,10 +1,17 @@
 package models
 
-import "gorm.io/gorm"
+import (
+	"time"
+
+	"gorm.io/gorm"
+)
 
 type Role struct {
-	gorm.Model
-	RoleName string `json:"roleName" gorm:"not null;uniqueIndex"`
+	ID        uint           `gorm:"primarykey" json:"id"`
+	CreatedAt time.Time      `json:"-"`
+	UpdatedAt time.Time      `json:"-"`
+	DeletedAt gorm.DeletedAt `gorm:"index" json:"-"`
+	RoleName  string         `json:"roleName" gorm:"not null;uniqueIndex"`
 
-	Users []User `json:"users" gorm:"foreignKey:RoleID"`
+	Users []User `json:"users,omitempty" gorm:"foreignKey:RoleID"`
 }

@@ -11,7 +11,7 @@ import (
 	"gorm.io/gorm"
 )
 
-func RegisterAuthRoutes(router *gin.Engine, db *gorm.DB, env *configs.Env) {
+func AuthRoutes(router *gin.Engine, db *gorm.DB, env *configs.Env) {
 	repository := authrepo.NewRepository(db)
 	usecase := authusecase.NewUsecase(
 		repository,
@@ -21,11 +21,13 @@ func RegisterAuthRoutes(router *gin.Engine, db *gorm.DB, env *configs.Env) {
 	)
 	handler := authhandler.NewHandler(usecase)
 
+	// for user route
 	auth := router.Group("/auth")
 	auth.Use(middleware.AuthRateLimit(env))
 
 	auth.POST("/register", handler.Register)
 	auth.POST("/login", handler.Login)
 	auth.POST("/refresh-token", handler.RefreshToken)
-	auth.GET("/me", middleware.AuthMiddleware(env.JWTSecret), handler.Me)
+	auth.GET("/me", middleware.UserAuthMiddleware(env.JWTSecret), middleware.RequireUserOnly(), handler.Me)
+
 }

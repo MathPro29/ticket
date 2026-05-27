@@ -1,8 +1,15 @@
 package models
 
-import "gorm.io/gorm"
+import (
+	"time"
+
+	"gorm.io/gorm"
+)
 
 type Categories struct {
-	gorm.Model
-	CategoryName string `json:"categoryName" gorm:"not null"`
+	ID           uint           `gorm:"primarykey" json:"id"`
+	CreatedAt    time.Time      `json:"-"`
+	UpdatedAt    time.Time      `json:"-"`
+	DeletedAt    gorm.DeletedAt `gorm:"index" json:"-"`
+	CategoryName string         `json:"categoryName" gorm:"not null"`
 }
