@@ -1,15 +1,23 @@
 package models
 
-import "gorm.io/gorm"
+import (
+	"time"
+
+	"gorm.io/gorm"
+)
 
 type TicketAttachments struct {
-	gorm.Model
-	TicketID uint     `gorm:"not null;index"`
-	UserID   uint     `gorm:"not null;index"`
-	FilePath string   `gorm:"not null"`
-	FileName string   `gorm:"not null"`
-	FileSize int64    `gorm:"not null"`
-	FileType string   `gorm:"not null"`
-	Ticket   *Tickets `gorm:"foreignKey:TicketID;references:ID"`
-	User     *User    `gorm:"foreignKey:UserID;references:ID"`
+	ID        uint           `gorm:"primarykey" json:"id"`
+	CreatedAt time.Time      `json:"createdAt"`
+	UpdatedAt time.Time      `json:"updatedAt"`
+	DeletedAt gorm.DeletedAt `gorm:"index" json:"-"`
+	TicketID  uint           `json:"ticketId" gorm:"not null;index"`
+	HistoryID *uint          `json:"historyId" gorm:"index"`
+	UserID    uint           `json:"userId" gorm:"not null;index"`
+	FilePath  string         `json:"filePath" gorm:"not null"`
+	FileName  string         `json:"fileName" gorm:"not null"`
+	FileSize  int64          `json:"fileSize" gorm:"not null"`
+	FileType  string         `json:"fileType" gorm:"not null"`
+	Ticket    *Tickets       `json:"ticket" gorm:"foreignKey:TicketID;references:ID"`
+	User      *User          `json:"user" gorm:"foreignKey:UserID;references:ID"`
 }

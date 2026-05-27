@@ -17,15 +17,19 @@ var ErrInvalidTokenType = errors.New("invalid token type")
 type Claims struct {
 	UserID    uint   `json:"userId"`
 	Email     string `json:"email"`
+	Role      string `json:"role"`
+	RoleID    uint   `json:"roleId"`
 	TokenType string `json:"tokenType"`
 	jwt.RegisteredClaims
 }
 
-func GenerateToken(userID uint, email string, tokenType string, secret string, expiresIn time.Duration) (string, error) {
+func GenerateToken(userID uint, email string, role string, roleID uint, tokenType string, secret string, expiresIn time.Duration) (string, error) {
 	now := time.Now()
 	claims := Claims{
 		UserID:    userID,
 		Email:     email,
+		Role:      role,
+		RoleID:    roleID,
 		TokenType: tokenType,
 		RegisteredClaims: jwt.RegisteredClaims{
 			IssuedAt:  jwt.NewNumericDate(now),

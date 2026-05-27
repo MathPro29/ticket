@@ -11,23 +11,26 @@ import (
 	"ticket-system-api/middleware"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
-func RegisterUploadRoutes(router *gin.Engine, env *configs.Env) {
+func RegisterUploadRoutes(router *gin.Engine, db *gorm.DB, env *configs.Env) {
 	uploader := newUploader(env)
 	usecase := uploadusecase.NewUsecase(uploader)
-	handler := uploadhandler.NewHandler(usecase)
+	handler := uploadhandler.NewHandler(usecase, db)
 
 	uploads := router.Group("/uploads")
-	uploads.Use(middleware.AuthMiddleware(env.JWTSecret))
+	uploads.Use(middleware.UserAuthMiddleware(env.JWTSecret))
 	uploads.Use(middleware.UploadRateLimit(env))
 
-	uploads.POST("/file", handler.UploadFile)
+	// make 2 routes /ticket/my/file and /ticket/admin/file
+	uploads.POST("/file", middleware.RequireUserOnly(), handler.UploadFile)
+	uploads.POST("/admin/file", middleware.RequireAdminOrSuperadmin(), handler.UploadFileAdmin)
 }
 
 func newUploader(env *configs.Env) uploadusecase.Uploader {
 	switch strings.ToLower(env.UploadProvider) {
-	case "r2":
+	case "r2", "s3":
 		return uploadservice.NewR2Uploader(
 			env.R2Endpoint,
 			env.R2Region,

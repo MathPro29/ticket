@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"net/http"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -48,6 +47,7 @@ func Success(c *gin.Context, status int, data interface{}) {
 	})
 }
 
+
 func SuccessWithMeta(c *gin.Context, status int, data interface{}, meta PaginationMeta) {
 	if data == nil {
 		data = gin.H{}
@@ -59,41 +59,6 @@ func SuccessWithMeta(c *gin.Context, status int, data interface{}, meta Paginati
 	})
 }
 
-func Error(c *gin.Context, status int, code string, message string) {
-	ErrorWithDetails(c, status, code, message, nil)
-}
-
-func ErrorWithDetails(c *gin.Context, status int, code string, message string, details interface{}) {
-	c.JSON(status, ResponseBody{
-		Success: false,
-		Error: &ErrorBody{
-			Code:    code,
-			Message: message,
-			Status:  status,
-			Details: details,
-		},
-	})
-}
-
-func BadRequest(c *gin.Context, message string) {
-	Error(c, http.StatusBadRequest, "BAD_REQUEST", message)
-}
-
-func ValidationError(c *gin.Context, err error) {
-	ErrorWithDetails(c, http.StatusBadRequest, "VALIDATION_ERROR", "request validation failed", validationDetails(err))
-}
-
-func Unauthorized(c *gin.Context, message string) {
-	Error(c, http.StatusUnauthorized, "UNAUTHORIZED", message)
-}
-
-func NotFound(c *gin.Context, message string) {
-	Error(c, http.StatusNotFound, "NOT_FOUND", message)
-}
-
-func InternalError(c *gin.Context) {
-	Error(c, http.StatusInternalServerError, "INTERNAL_SERVER_ERROR", "internal server error")
-}
 
 func NewPaginationMeta(page int, perPage int, total int64) PaginationMeta {
 	totalPage := 0

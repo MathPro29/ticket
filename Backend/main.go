@@ -2,12 +2,13 @@ package main
 
 import (
 	"log"
-
 	"ticket-system-api/configs"
 	"ticket-system-api/middleware"
-	"ticket-system-api/models"
+	"ticket-system-api/migrate"
+
 	"ticket-system-api/routes"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
 
@@ -18,47 +19,30 @@ func main() {
 	if err != nil {
 		log.Fatalf("connect database failed: %v", err)
 	}
-
-	if env.RecreateDB {
-		if err := db.Migrator().DropTable(
-			&models.TicketAttachments{},
-			&models.TicketReplies{},
-			&models.History{},
-			&models.Tickets{},
-			&models.Todo{},
-			&models.User{},
-			&models.Role{},
-			&models.Priorities{},
-			&models.TicketStatuses{},
-			&models.Categories{},
-		); err != nil {
-			log.Fatalf("drop tables failed: %v", err)
-		}
-	}
-
-	if err := db.AutoMigrate(&models.Role{}, &models.User{}, &models.Todo{}, &models.Categories{}, &models.TicketStatuses{}, &models.Priorities{}, &models.Tickets{}, &models.History{}, &models.TicketReplies{}, &models.TicketAttachments{}); err != nil {
-		log.Fatalf("auto migrate failed: %v", err)
-	}
-
-	defaultRoles := []models.Role{
-		{RoleName: "user"},
-		{RoleName: "admin"},
-	}
-	if err := db.FirstOrCreate(&defaultRoles[0], models.Role{RoleName: defaultRoles[0].RoleName}).Error; err != nil {
-		log.Fatalf("seed role user failed: %v", err)
-	}
-	if err := db.FirstOrCreate(&defaultRoles[1], models.Role{RoleName: defaultRoles[1].RoleName}).Error; err != nil {
-		log.Fatalf("seed role admin failed: %v", err)
-	}
+	// call migrate function
+	migrate.Migrate(db, env)
 
 	router := gin.Default()
+
+	config := cors.DefaultConfig()
+	config.AllowOrigins = []string{"http://localhost:5173"}
+	config.AllowMethods = []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
+	config.AllowHeaders = []string{"Origin", "Content-Type", "Authorization"}
+	config.AllowCredentials = true
+	router.Use(cors.New(config))
+
 	router.Use(middleware.RequestID())
 	router.Use(middleware.GlobalRateLimit(env))
 
-	routes.RegisterAuthRoutes(router, db, env)
+	routes.AuthRoutes(router, db, env)
+	routes.CategoryRoutes(router, db, env)
 	routes.RegisterTodoRoutes(router, db, env)
-	routes.RegisterUploadRoutes(router, env)
-	routes.RegisterTicketRoutes(router, db, env)
+	routes.RegisterUploadRoutes(router, db, env)
+	routes.TicketRoutes(router, db, env)
+	routes.UpdateStatus(router, db, env)
+
+	// Admin Routes
+	routes.AdminAuthRoutes(router, db, env)
 
 	if err := router.Run(":" + env.AppPort); err != nil {
 		log.Fatalf("server stopped: %v", err)

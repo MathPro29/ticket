@@ -17,4 +17,5 @@ func ConnectDB(env *Env) (*gorm.DB, error) {
 		env.DBPort,
 	)
 	return gorm.Open(postgres.Open(dsn), &gorm.Config{})
+
 }

@@ -17,7 +17,7 @@ func RegisterTodoRoutes(router *gin.Engine, db *gorm.DB, env *configs.Env) {
 	handler := todohandler.NewHandler(usecase)
 
 	todos := router.Group("/todos")
-	todos.Use(middleware.AuthMiddleware(env.JWTSecret))
+	todos.Use(middleware.UserAuthMiddleware(env.JWTSecret))
 
 	todos.GET("", handler.List)
 	todos.GET("/:todoId", handler.Get)

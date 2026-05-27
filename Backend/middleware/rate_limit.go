@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"ticket-system-api/configs"
-	"ticket-system-api/utils"
+	"ticket-system-api/responses"
 
 	"github.com/gin-gonic/gin"
 )
@@ -67,7 +67,7 @@ func (l *RateLimiter) Middleware() gin.HandlerFunc {
 
 		setRateLimitHeaders(c, l.limit, remaining, counter.ResetAt)
 		if counter.Count > l.limit {
-			utils.Error(c, 429, "RATE_LIMIT_EXCEEDED", "too many requests")
+			responses.BadRequest(c, "too many requests")
 			c.Abort()
 			return
 		}

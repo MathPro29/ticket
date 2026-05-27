@@ -8,6 +8,7 @@ import (
 	"ticket-system-api/dto"
 	todousecase "ticket-system-api/internal/todos/usecase"
 	"ticket-system-api/middleware"
+	"ticket-system-api/responses"
 	"ticket-system-api/utils"
 
 	"github.com/gin-gonic/gin"
@@ -24,7 +25,7 @@ func NewHandler(usecase todousecase.Usecase) *Handler {
 func (h *Handler) List(c *gin.Context) {
 	userID, ok := middleware.CurrentUserID(c)
 	if !ok {
-		utils.Unauthorized(c, "invalid authenticated user")
+		responses.Unauthorized(c, "invalid authenticated user")
 		return
 	}
 
@@ -35,7 +36,7 @@ func (h *Handler) List(c *gin.Context) {
 
 	items, total, err := h.usecase.List(userID, page, perPage)
 	if err != nil {
-		utils.InternalError(c)
+		responses.InternalError(c)
 		return
 	}
 
@@ -45,7 +46,7 @@ func (h *Handler) List(c *gin.Context) {
 func (h *Handler) Get(c *gin.Context) {
 	userID, ok := middleware.CurrentUserID(c)
 	if !ok {
-		utils.Unauthorized(c, "invalid authenticated user")
+		responses.Unauthorized(c, "invalid authenticated user")
 		return
 	}
 
@@ -56,11 +57,11 @@ func (h *Handler) Get(c *gin.Context) {
 
 	item, err := h.usecase.Get(userID, todoID)
 	if errors.Is(err, todousecase.ErrTodoNotFound) {
-		utils.NotFound(c, "todo not found")
+		responses.NotFound(c, "todo not found")
 		return
 	}
 	if err != nil {
-		utils.InternalError(c)
+		responses.InternalError(c)
 		return
 	}
 
@@ -70,23 +71,23 @@ func (h *Handler) Get(c *gin.Context) {
 func (h *Handler) Create(c *gin.Context) {
 	userID, ok := middleware.CurrentUserID(c)
 	if !ok {
-		utils.Unauthorized(c, "invalid authenticated user")
+		responses.Unauthorized(c, "invalid authenticated user")
 		return
 	}
 
 	var req dto.CreateTodoRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		utils.ValidationError(c, err)
+		responses.ValidationError(c, err)
 		return
 	}
 
 	item, err := h.usecase.Create(userID, req)
 	if errors.Is(err, todousecase.ErrTitleIsRequired) {
-		utils.BadRequest(c, "title is required")
+		responses.BadRequest(c, "title is required")
 		return
 	}
 	if err != nil {
-		utils.InternalError(c)
+		responses.InternalError(c)
 		return
 	}
 
@@ -96,7 +97,7 @@ func (h *Handler) Create(c *gin.Context) {
 func (h *Handler) Update(c *gin.Context) {
 	userID, ok := middleware.CurrentUserID(c)
 	if !ok {
-		utils.Unauthorized(c, "invalid authenticated user")
+		responses.Unauthorized(c, "invalid authenticated user")
 		return
 	}
 
@@ -107,21 +108,21 @@ func (h *Handler) Update(c *gin.Context) {
 
 	var req dto.UpdateTodoRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		utils.ValidationError(c, err)
+		responses.ValidationError(c, err)
 		return
 	}
 
 	item, err := h.usecase.Update(userID, todoID, req)
 	if errors.Is(err, todousecase.ErrTodoNotFound) {
-		utils.NotFound(c, "todo not found")
+		responses.NotFound(c, "todo not found")
 		return
 	}
 	if errors.Is(err, todousecase.ErrTitleIsRequired) || errors.Is(err, todousecase.ErrNoUpdateFields) {
-		utils.BadRequest(c, err.Error())
+		responses.BadRequest(c, err.Error())
 		return
 	}
 	if err != nil {
-		utils.InternalError(c)
+		responses.InternalError(c)
 		return
 	}
 
@@ -131,7 +132,7 @@ func (h *Handler) Update(c *gin.Context) {
 func (h *Handler) Delete(c *gin.Context) {
 	userID, ok := middleware.CurrentUserID(c)
 	if !ok {
-		utils.Unauthorized(c, "invalid authenticated user")
+		responses.Unauthorized(c, "invalid authenticated user")
 		return
 	}
 
@@ -142,11 +143,11 @@ func (h *Handler) Delete(c *gin.Context) {
 
 	err := h.usecase.Delete(userID, todoID)
 	if errors.Is(err, todousecase.ErrTodoNotFound) {
-		utils.NotFound(c, "todo not found")
+		responses.NotFound(c, "todo not found")
 		return
 	}
 	if err != nil {
-		utils.InternalError(c)
+		responses.InternalError(c)
 		return
 	}
 
@@ -156,7 +157,7 @@ func (h *Handler) Delete(c *gin.Context) {
 func parseTodoID(c *gin.Context) (uint, bool) {
 	value, err := strconv.ParseUint(c.Param("todoId"), 10, 64)
 	if err != nil || value == 0 {
-		utils.BadRequest(c, "invalid todo id")
+		responses.BadRequest(c, "invalid todo id")
 		return 0, false
 	}
 	return uint(value), true
@@ -165,17 +166,17 @@ func parseTodoID(c *gin.Context) (uint, bool) {
 func parsePagination(c *gin.Context) (int, int, bool) {
 	page, err := strconv.Atoi(c.DefaultQuery("page", "1"))
 	if err != nil || page < 1 {
-		utils.BadRequest(c, "page must be greater than or equal to 1")
+		responses.BadRequest(c, "page must be greater than or equal to 1")
 		return 0, 0, false
 	}
 
 	perPage, err := strconv.Atoi(c.DefaultQuery("perPage", "10"))
 	if err != nil || perPage < 1 {
-		utils.BadRequest(c, "perPage must be greater than or equal to 1")
+		responses.BadRequest(c, "perPage must be greater than or equal to 1")
 		return 0, 0, false
 	}
 	if perPage > 100 {
-		utils.BadRequest(c, "perPage must be less than or equal to 100")
+		responses.BadRequest(c, "perPage must be less than or equal to 100")
 		return 0, 0, false
 	}
 

@@ -21,6 +21,10 @@ type Env struct {
 	AccessTokenExpireSeconds  int
 	RefreshTokenExpireSeconds int
 
+	AdminJWTSecret                 string
+	AdminAccessTokenExpireSeconds  int
+	AdminRefreshTokenExpireSeconds int
+
 	RateLimitEnabled       bool
 	RateLimitRequests      int
 	RateLimitWindowSeconds int
@@ -56,8 +60,12 @@ func LoadEnv() *Env {
 		RecreateDB: getEnvBool("RECREATE_DB", false),
 
 		JWTSecret:                 getEnv("JWT_SECRET", "change-me"),
-		AccessTokenExpireSeconds:  getEnvInt("ACCESS_TOKEN_EXPIRE_SECONDS", 900),
+		AccessTokenExpireSeconds:  getEnvInt("ACCESS_TOKEN_EXPIRE_SECONDS", 30),
 		RefreshTokenExpireSeconds: getEnvInt("REFRESH_TOKEN_EXPIRE_SECONDS", 604800),
+
+		AdminJWTSecret:                 getEnv("ADMIN_JWT_SECRET", "change-me-admin"),
+		AdminAccessTokenExpireSeconds:  getEnvInt("ADMIN_ACCESS_TOKEN_EXPIRE_SECONDS", 900),
+		AdminRefreshTokenExpireSeconds: getEnvInt("ADMIN_REFRESH_TOKEN_EXPIRE_SECONDS", 604800),
 
 		RateLimitEnabled:       getEnvBool("RATE_LIMIT_ENABLED", true),
 		RateLimitRequests:      getEnvInt("RATE_LIMIT_REQUESTS", 60),
