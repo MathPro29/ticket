@@ -1,8 +1,9 @@
-.env
-*.env
+fe-backup/
+.agents/
+Frontend/.agents/
 Backend/.env
-node_modules/
-Backend/ticket-system-api.exe
-Backend/usecase_backup.txt
+*.exe
+*.txt
 go.work
 go.work.sum
+node_modules/

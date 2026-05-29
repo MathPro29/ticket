@@ -24,7 +24,7 @@ func NewRepository(db *gorm.DB) Repository {
 
 func (r *repository) Create(user *models.User) error {
 	if err := r.db.Create(user).Error; err != nil {
-		
+
 		return err
 	}
 	return r.db.Preload("Role").First(user, user.ID).Error
@@ -32,6 +32,7 @@ func (r *repository) Create(user *models.User) error {
 
 func (r *repository) FindByEmail(email string) (*models.User, error) {
 	var user models.User
+
 	if err := r.db.Preload("Role").Where("email = ?", email).First(&user).Error; err != nil {
 		return nil, err
 	}

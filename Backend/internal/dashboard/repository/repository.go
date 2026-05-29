@@ -222,7 +222,7 @@ func (r *Repository) UserDashboard(userID uint) (*dto.UserDashboardResponse, err
 		Pluck("last_name", &lastName).Error; err != nil {
 		return nil, err
 	}
-	userName := fmt.Sprintf("Welcome, %s %s", firstName, lastName)
+	userName := fmt.Sprintf("%s %s", lastName, firstName)
 
 	return &dto.UserDashboardResponse{
 		Name:                 userName,

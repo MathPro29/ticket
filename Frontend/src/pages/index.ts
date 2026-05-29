@@ -1,0 +1,13 @@
+export { LoginPage } from './LoginPage';
+export { DashboardPage } from './DashboardPage';
+export { TicketsPage } from './TicketsPage';
+export { MyTicketsPage } from './MyTicketsPage';
+export { CategoriesPage } from './CategoriesPage';
+export { SettingsPage } from './SettingsPage';
+export { ForbiddenPage } from './ForbiddenPage';
+export { NotFoundPage } from './NotFoundPage';
+export { RegisterPage } from './RegisterPage';
+export { OpenTicketPage } from './OpenTicketPage';
+export { InprogressTicketPage } from './InprogressTicketPage';
+export { CloseTicketPage } from './CloseTicketPage';
+export { RolesManagePage } from './RolesManagePage';

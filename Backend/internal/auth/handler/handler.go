@@ -35,6 +35,22 @@ func (h *Handler) Register(c *gin.Context) {
 		return
 	}
 
+	// check phone number must contain only number
+	if req.PhoneNumber != nil {
+		for _, r := range *req.PhoneNumber {
+			if r < '0' || r > '9' {
+				responses.BadRequest(c, "invalid phone number")
+				return
+			}
+		}
+	}
+
+	// phone number at least 8 character
+	if req.PhoneNumber != nil && len(*req.PhoneNumber) < 8 {
+		responses.BadRequest(c, "invalid phone number")
+		return
+	}
+
 	user, err := h.usecase.Register(req)
 	if errors.Is(err, responses.ErrorUserCode["EMAIL_ALREADY_EXISTS"]) {
 		responses.BadRequest(c, "email already exists")

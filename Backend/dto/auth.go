@@ -7,8 +7,8 @@ type RegisterRequest struct {
 	LastName    string  `json:"lastName" binding:"required"`
 	Email       string  `json:"email" binding:"required,email"`
 	PhoneNumber *string `json:"phoneNumber" binding:"omitempty,max=10"`
-	Provider    string  `json:"provider" binding:"omitempty"`
-	ProviderID  uint    `json:"providerID" binding:"omitempty"`
+	Provider    string  `json:"-" binding:"omitempty"`
+	ProviderID  uint    `json:"-" binding:"omitempty"`
 	Password    string  `json:"password" binding:"required,min=8"`
 }
 

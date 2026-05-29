@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"os"
 	"ticket-system-api/configs"
 	"ticket-system-api/middleware"
 	"ticket-system-api/migrate"
@@ -25,7 +26,7 @@ func main() {
 	router := gin.Default()
 
 	config := cors.DefaultConfig()
-	config.AllowOrigins = []string{"http://localhost:5173"}
+	config.AllowOrigins = []string{"http://localhost:3000"}
 	config.AllowMethods = []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
 	config.AllowHeaders = []string{"Origin", "Content-Type", "Authorization"}
 	config.AllowCredentials = true
@@ -43,6 +44,14 @@ func main() {
 
 	// Admin Routes
 	routes.AdminAuthRoutes(router, db, env)
+
+	// initialize mailer
+
+	configs.ConnectMailer(
+		os.Getenv("MAILER_HOST"),
+		os.Getenv("MAILER_USERNAME"),
+		os.Getenv("MAILER_PASSWORD"),
+	)
 
 	if err := router.Run(":" + env.AppPort); err != nil {
 		log.Fatalf("server stopped: %v", err)

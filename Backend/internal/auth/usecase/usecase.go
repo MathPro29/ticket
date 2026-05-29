@@ -4,12 +4,14 @@ import (
 	"errors"
 	"time"
 
+	"ticket-system-api/configs"
 	"ticket-system-api/dto"
 	authrepo "ticket-system-api/internal/auth/repository"
 	"ticket-system-api/models"
 	"ticket-system-api/responses"
 	"ticket-system-api/utils"
 
+	"gopkg.in/gomail.v2"
 	"gorm.io/gorm"
 )
 
@@ -69,7 +71,24 @@ func (u *usecase) Register(req dto.RegisterRequest) (*dto.UserResponse, error) {
 		return nil, err
 	}
 
+	go u.SendMail(dto.SendMailRequest{
+		To:      user.Email,
+		Subject: "Welcome",
+		Body:    "<h1>Welcome To Ticket System</h1>",
+	})
+
 	return toUserResponse(user), nil
+}
+
+func (u *usecase) SendMail(req dto.SendMailRequest) error {
+	m := gomail.NewMessage()
+
+	m.SetHeader("From", configs.Mailer.Username)
+	m.SetHeader("To", req.To)
+	m.SetHeader("Subject", req.Subject)
+	m.SetBody("text/html", req.Body)
+
+	return configs.Mailer.DialAndSend(m)
 }
 
 func (u *usecase) LoginUser(req dto.LoginRequest) (*dto.AuthTokenResponse, error) {
