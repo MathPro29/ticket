@@ -8,9 +8,7 @@ type AdminDashboardResponse struct {
 	TotalClosedTickets    int64  `json:"totalClosedTickets"`
 	TotalOpenTickets      int64  `json:"totalOpenTickets"`
 	TotalPendingTickets   int64  `json:"totalPendingTickets"`
-	TotalResolvedTickets  int64  `json:"totalResolvedTickets"`
 	TodayNewTicket        int64  `json:"todayNewTicket"`
-	TodayResolvedTicket   int64  `json:"todayResolvedTicket"`
 	TodayClosedTicket     int64  `json:"todayClosedTicket"`
 	TodayInProgressTicket int64  `json:"todayInProgressTicket"`
 }
@@ -21,9 +19,7 @@ type UserDashboardResponse struct {
 	TotalClosedTickets   int64  `json:"totalClosedTickets"`
 	TotalOpenTickets     int64  `json:"totalOpenTickets"`
 	TotalPendingTickets  int64  `json:"totalPendingTickets"`
-	TotalResolvedTickets int64  `json:"totalResolvedTickets"`
 	TodayTickets         int64  `json:"todayTickets"`
-	TodayResolved        int64  `json:"todayResolved"`
 	TodayClosed          int64  `json:"todayClosed"`
 	TodayInProgress      int64  `json:"todayInProgress"`
 	NewMessageCount      int64  `json:"newMessageCount"`

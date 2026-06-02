@@ -4,3 +4,4 @@
 export { PermissionGuard } from './PermissionGuard';
 export { PageTransition } from './PageTransition';
 export { DashboardSkeleton, TableSkeleton, FormSkeleton, DetailSkeleton } from './Skeletons';
+export { Paginations } from './Paginations';

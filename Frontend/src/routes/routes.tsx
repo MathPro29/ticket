@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { ROUTES, PERMISSIONS } from '@/constants';
 import {
   DashboardPage,
-  TicketsPage,
-  MyTicketsPage,
+  AllTicketsPage,
+  ReplyTicketsPage,
   CategoriesPage,
   SettingsPage,
   ForbiddenPage,
@@ -46,13 +46,13 @@ export const adminRoutes: RouteConfig[] = [
   },
   {
     path: ROUTES.TICKETS,
-    element: <TicketsPage />,
+    element: <AllTicketsPage />,
     // สามารถเข้าได้ถ้ามีสิทธิ์ view_all (admin) หรือ view_own (user)
     // ตรงนี้ปรับตาม logic ของระบบ แต่ตอนนี้ใส่ TICKET_VIEW_ALL ไว้ก่อน
   },
   {
-    path: ROUTES.MY_TICKETS,
-    element: <MyTicketsPage/>,
+    path: ROUTES.REPLY_TICKETS,
+    element: <ReplyTicketsPage/>,
     // สามารถเข้าได้ถ้ามีสิทธิ์ view_all (admin) หรือ view_own (user)
     // ตรงนี้ปรับตาม logic ของระบบ แต่ตอนนี้ใส่ TICKET_VIEW_ALL ไว้ก่อน
   },

@@ -1,13 +1,16 @@
-import { useMemo, useEffect } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import { Outlet, useNavigate, useLocation, Link } from 'react-router-dom';
-import { Layout, Menu, Breadcrumb, Avatar, Dropdown, theme, Button, Input } from 'antd';
+import { Layout, Menu, Breadcrumb, Avatar, Dropdown, theme, Button } from 'antd';
+import Searchbar from '@/components/global/Searchbar';
 import type { MenuProps } from 'antd';
+import { sample_data } from '@/app/data/SampleData';
+import { useQueryClient } from '@tanstack/react-query';
+import NewTicketModal from '@/components/features/NewTicketModal';
 import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   UserOutlined,
   LogoutOutlined,
-  SearchOutlined,
   BellOutlined,
   PlusOutlined,
 } from '@ant-design/icons';
@@ -20,9 +23,41 @@ import { ROLE_PERMISSIONS, ROUTES, MENU_KEYS } from '@/constants';
 const { Header, Sider, Content } = Layout;
 
 export function AdminLayout() {
+  const handleCloseNewTicket = () => setShowNewTicketModal(false);
   const navigate = useNavigate();
   const location = useLocation();
   const { token } = theme.useToken();
+  const [showNewTicketModal, setShowNewTicketModal] = useState(false);
+  const queryClient = useQueryClient();
+  
+   const handleCreateTicket = (values: any) => {
+    // 1. จำลองการสร้าง ID และ Ticket Number ใหม่
+    const newId = sample_data.length > 0 ? Math.max(...sample_data.map(t => t.id)) + 1 : 1;
+    const padNumber = String(newId).padStart(4, '0');
+    const ticketNo = `CS-${padNumber}`;
+    // 2. สร้างก้อนข้อมูล Ticket ใหม่
+    const newTicket = {
+      id: newId,
+      ticketNo,
+      title: values.title,
+      description: values.description,
+      status: 'Open', // เริ่มต้นสถานะเป็น Open เสมอ
+      priority: values.priority,
+      category: values.category,
+      customer: currentUser?.fullName || 'Anonymous Customer', // ผู้เปิดตั๋ว
+      created_at: new Date().toISOString().split('T')[0], // วันที่ปัจจุบัน
+    };
+    // 3. ทำการ Push เข้าไปใน sample_data (Mock Array)
+    // หมายเหตุ: เนื่องจาก sample_data ถูกประกาศแบบ 'as const' ใน SampleData.tsx
+    // คุณสามารถ cast มันเป็น any เพื่อ push ข้อมูลใหม่เข้าไปได้ครับ
+    (sample_data as any).push(newTicket);
+    console.log('Ticket Created Successfully:', newTicket);
+    // 4. สั่งให้ TanStack Query ล้าง Cache เพื่อให้หน้า All Tickets และ Reply Tickets แสดงตั๋วใหม่นี้
+    queryClient.invalidateQueries();
+    // 5. ปิด Modal
+    setShowNewTicketModal(false);
+  };
+
 
   const currentUser = useAuthStore((state) => state.currentUser);
   const clearAuth = useAuthStore((state) => state.clearAuth);
@@ -55,10 +90,10 @@ export function AdminLayout() {
     navigate('/login');
   };
 
-  const antdMenuItems = useMemo(() => {
+  // แก้ไข: แยกปุ่ม Logout ออกจากเมนูนำทางหลัก เพื่อจัดตำแหน่งให้อยู่ล่างสุด
+  const { mainMenuItems, logoutMenuItem } = useMemo(() => {
     const mapItems = (items: MenuItem[]): any[] => {
       return items.map((item) => {
-
         return {
           key: item.path || item.key,
           label: item.label,
@@ -68,7 +103,16 @@ export function AdminLayout() {
         };
       });
     };
-    return mapItems(filteredMenu);
+
+    // กรองเมนูหลักโดยนำ Logout ออก
+    const mainItems = filteredMenu.filter((item) => item.key !== MENU_KEYS.LOGOUT);
+    // ดึงเฉพาะเมนู Logout ออกมา
+    const logoutItem = filteredMenu.find((item) => item.key === MENU_KEYS.LOGOUT);
+
+    return {
+      mainMenuItems: mapItems(mainItems),
+      logoutMenuItem: logoutItem ? mapItems([logoutItem]) : [],
+    };
   }, [filteredMenu, sidebarCollapsed]);
 
   // Breadcrumbs items for antd (Auto-detects from active path or uses overridden store breadcrumbs)
@@ -112,7 +156,7 @@ export function AdminLayout() {
   ];
 
   return (
-    <Layout className="min-h-screen z-50">
+    <Layout className="h-screen overflow-hidden z-50">
       {/* Sidebar */}
       <Sider
         trigger={null}
@@ -122,38 +166,57 @@ export function AdminLayout() {
         className="shadow-sm"
         width={260}
       >
-        <div className="h-16 flex items-center justify-center border-b border-gray-200 px-4 ">
-          <span
-            className="font-bold text-lg text-black cursor-pointer hover:text-primary transition-all duration-200"
-            onClick={() => navigate('/dashboard')}
-          >
-            {sidebarCollapsed ? 'TT' : 'TickTrack'}
-            <span className="text-black block text-sm  text-gray-500 font-light text-left ">
-              {sidebarCollapsed ? '' : 'Admin Dashboard'}
+        {/* แก้ไข: ใช้ flex flex-col h-full เพื่อจัดให้เมนูหลักอยู่บน และปุ่ม Logout ถูกดันไปล่างสุด */}
+        <div className="flex flex-col h-full overflow-hidden sticky top-0">
+          <div className="h-16 flex items-center justify-center border-b border-gray-200 px-4 ">
+            <span
+              className="font-bold text-lg text-black cursor-pointer hover:text-primary transition-all duration-200"
+              onClick={() => navigate('/dashboard')}
+            >
+              {sidebarCollapsed ? 'TT' : 'TickTrack'}
+              <span className="text-black block text-sm  text-gray-500 font-light text-left ">
+                {sidebarCollapsed ? '' : 'Admin Dashboard'}
+              </span>
             </span>
-          </span>
+          </div>
+
+          {/* เมนูหลักนำทาง (ยืดเต็มพื้นที่และ Scroll ได้ถ้ามีเมนูเยอะ) */}
+          <div className="flex-1 overflow-y-auto py-2">
+            <Menu
+              theme="dark"
+              mode="inline"
+              selectedKeys={[location.pathname]}
+              items={mainMenuItems}
+              onClick={({ key }) => {
+                navigate(key);
+              }}
+              className="border-none"
+            />
+          </div>
+
+          {/* เมนู Logout จัดวางอยู่ล่างสุด */}
+          <div className="border-t border-gray-800 py-2">
+            <Menu
+              theme="dark"
+              mode="inline"
+              selectedKeys={[location.pathname]}
+              items={logoutMenuItem}
+              onClick={({ key }) => {
+                if (key === ROUTES.LOGOUT || key === MENU_KEYS.LOGOUT) {
+                  handleLogout();
+                }
+              }}
+              className="border-none menu-logout"
+            />
+          </div>
         </div>
-        <Menu
-          theme="dark"
-          mode="inline"
-          selectedKeys={[location.pathname]}
-          items={antdMenuItems}
-          onClick={({ key }) => {
-            if (key === ROUTES.LOGOUT || key === MENU_KEYS.LOGOUT) {
-              handleLogout();
-            } else {
-              navigate(key);
-            }
-          }}
-          className="border-none"
-        />
       </Sider>
 
-      <Layout>
+      <Layout className="h-screen flex flex-col overflow-hidden">
         {/* Header */}
         <Header
           style={{ background: token.colorBgContainer }}
-          className="h-16 px-6 flex items-center justify-between border-b border-gray-200 shadow-sm"
+          className="h-16 px-6 flex items-center justify-between border-b border-gray-200 shadow-sm shrink-0"
         >
           <div className="flex items-center gap-4">
             <Button
@@ -166,11 +229,7 @@ export function AdminLayout() {
               <Breadcrumb items={antdBreadcrumbs} />
             </div>
             {/* KEY : SEARCH BAR  */}
-            <Input
-              placeholder="Search anything..."
-              prefix={<SearchOutlined className="text-gray-400 mr-1" />}
-              className="w-96 focus-within:w-110 transition-all duration-300 hidden sm:flex items-center ml-4 bg-gray-50 hover:bg-gray-100 focus-within:bg-white border-gray-200 focus-within:border-[#6647f0] focus-within:shadow-sm rounded-full py-1.5 px-4"
-            />
+            <Searchbar />
           </div>
 
           {/* Right Section: Notification & Profile */}
@@ -187,9 +246,16 @@ export function AdminLayout() {
               id="btn-create-ticket"
               icon={<PlusOutlined />}
               className="text-md justify-center w-30 h-10 "
+              onClick={() => setShowNewTicketModal(true)}
             >
               New Ticket
             </Button>
+            <NewTicketModal
+              open={showNewTicketModal}
+              onClose={handleCloseNewTicket}
+              onCreate={handleCreateTicket}
+            />
+
 
             {/* User Menu */}
             <Dropdown menu={{ items: userMenuItems }} trigger={['click']} placement="bottomRight">
@@ -215,7 +281,7 @@ export function AdminLayout() {
         </Header>
 
         {/* Content */}
-        <Content className="m-6 p-6 min-h-[280px]">
+        <Content className="mx-6 mb-6 mt-0 px-6 pb-6 pt-0 min-h-[280px] overflow-y-auto flex-1">
           <Outlet />
         </Content>
       </Layout>

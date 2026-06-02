@@ -60,14 +60,6 @@ func (r *Repository) AdminDashboard() (*dto.AdminDashboardResponse, error) {
 		return nil, err
 	}
 
-	var totalResolvedTicket int64
-	if err := r.db.Model(&models.Tickets{}).
-		Joins("JOIN ticket_statuses ON ticket_statuses.id = tickets.status_id").
-		Where("LOWER(ticket_statuses.status_name) = ?", "resolved").
-		Count(&totalResolvedTicket).Error; err != nil {
-		return nil, err
-	}
-
 	todayStr := time.Now().Format("2006-01-02")
 
 	var todayNewTicket int64
@@ -75,14 +67,6 @@ func (r *Repository) AdminDashboard() (*dto.AdminDashboardResponse, error) {
 		Joins("JOIN ticket_statuses ON ticket_statuses.id = tickets.status_id").
 		Where("DATE(tickets.created_at) = ? AND LOWER(ticket_statuses.status_name) = ?", todayStr, "new").
 		Count(&todayNewTicket).Error; err != nil {
-		return nil, err
-	}
-
-	var todayResolvedTicket int64
-	if err := r.db.Model(&models.Tickets{}).
-		Joins("JOIN ticket_statuses ON ticket_statuses.id = tickets.status_id").
-		Where("DATE(tickets.created_at) = ? AND LOWER(ticket_statuses.status_name) = ?", todayStr, "resolved").
-		Count(&todayResolvedTicket).Error; err != nil {
 		return nil, err
 	}
 
@@ -110,9 +94,7 @@ func (r *Repository) AdminDashboard() (*dto.AdminDashboardResponse, error) {
 		TotalClosedTickets:    totalClosedTicket,
 		TotalOpenTickets:      totalOpenTicket,
 		TotalPendingTickets:   totalPendingTicket,
-		TotalResolvedTickets:  totalResolvedTicket,
 		TodayNewTicket:        todayNewTicket,
-		TodayResolvedTicket:   todayResolvedTicket,
 		TodayClosedTicket:     todayClosedTicket,
 		TodayInProgressTicket: todayInProgressTicket,
 	}, nil
@@ -148,14 +130,6 @@ func (r *Repository) UserDashboard(userID uint) (*dto.UserDashboardResponse, err
 		return nil, err
 	}
 
-	var totalResolvedTicket int64
-	if err := r.db.Model(&models.Tickets{}).
-		Joins("JOIN ticket_statuses ON ticket_statuses.id = tickets.status_id").
-		Where("tickets.user_id = ? AND LOWER(ticket_statuses.status_name) = ?", userID, "resolved").
-		Count(&totalResolvedTicket).Error; err != nil {
-		return nil, err
-	}
-
 	todayStr := time.Now().Format("2006-01-02")
 
 	var todayTickets int64
@@ -163,14 +137,6 @@ func (r *Repository) UserDashboard(userID uint) (*dto.UserDashboardResponse, err
 		Joins("JOIN ticket_statuses ON ticket_statuses.id = tickets.status_id").
 		Where("tickets.user_id = ? AND DATE(tickets.created_at) = ?", userID, todayStr).
 		Count(&todayTickets).Error; err != nil {
-		return nil, err
-	}
-
-	var todayResolved int64
-	if err := r.db.Model(&models.Tickets{}).
-		Joins("JOIN ticket_statuses ON ticket_statuses.id = tickets.status_id").
-		Where("tickets.user_id = ? AND DATE(tickets.created_at) = ? AND LOWER(ticket_statuses.status_name) = ?", userID, todayStr, "resolved").
-		Count(&todayResolved).Error; err != nil {
 		return nil, err
 	}
 
@@ -230,9 +196,7 @@ func (r *Repository) UserDashboard(userID uint) (*dto.UserDashboardResponse, err
 		TotalClosedTickets:   totalClosedTicket,
 		TotalOpenTickets:     totalOpenTicket,
 		TotalPendingTickets:  totalPendingTicket,
-		TotalResolvedTickets: totalResolvedTicket,
 		TodayTickets:         todayTickets,
-		TodayResolved:        todayResolved,
 		TodayClosed:          todayClosed,
 		TodayInProgress:      todayInProgress,
 		NewMessageCount:      newMessageCount,

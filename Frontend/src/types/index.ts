@@ -145,3 +145,16 @@ export interface BreadcrumbItem {
   title: string;
   path?: string;
 }
+
+export interface Ticket {
+  id: number;
+  ticketNo: string;
+  title: string;
+  description: string;
+  status: string;
+  priority: string;
+  category: string;
+  customer: string;
+  created_at: string;
+  attachment?: string;
+}

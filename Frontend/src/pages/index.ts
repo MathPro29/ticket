@@ -1,7 +1,7 @@
 export { LoginPage } from './LoginPage';
 export { DashboardPage } from './DashboardPage';
-export { TicketsPage } from './TicketsPage';
-export { MyTicketsPage } from './MyTicketsPage';
+export { AllTicketsPage } from './AllTicketsPage';
+export { ReplyTicketsPage } from './ReplyTicketsPage';
 export { CategoriesPage } from './CategoriesPage';
 export { SettingsPage } from './SettingsPage';
 export { ForbiddenPage } from './ForbiddenPage';

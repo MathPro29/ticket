@@ -15,7 +15,7 @@ const MOCK_USER: User = {
   roles: [
     {
       id: '1',
-      name: 'super_admin',
+      name: 'superadmin',
       description: 'Super Administrator',
       permissions: [],
     },

@@ -3,15 +3,15 @@ export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
   DASHBOARD: '/dashboard',
-  TICKETS: '/tickets',
-  MY_TICKETS: '/tickets/my',
+  TICKETS: '/all-tickets',
+  REPLY_TICKETS: '/reply-tickets',
   TICKET_CREATE: '/tickets/create',
-  TICKET_DETAIL: '/tickets/:id',
+  TICKET_DETAIL: '/id',
   CATEGORIES: '/categories',
   ROLES: '/roles',
-  OPEN_TICKETS: '/tickets/open',
-  IN_PROGRESS_TICKETS: '/tickets/in-progress',
-  CLOSE_TICKETS: '/tickets/close',
+  OPEN_TICKETS: '/open-tickets',
+  IN_PROGRESS_TICKETS: '/in-progress-tickets',
+  CLOSE_TICKETS: '/close-tickets',
   SETTINGS: '/settings',
   LOGOUT: '/logout',
   FORBIDDEN: '/403',
@@ -45,7 +45,7 @@ export const ALL_PERMISSIONS = Object.values(PERMISSIONS);
 
 // ===== Default Roles =====
 export const DEFAULT_ROLES = {
-  SUPER_ADMIN: 'super_admin',
+  SUPER_ADMIN: 'superadmin',
   ADMIN: 'admin',
   USER: 'user',
 } as const;
@@ -72,7 +72,7 @@ export const ROLE_PERMISSIONS: Record<string, string[]> = {
 export const MENU_KEYS = {
   DASHBOARD: 'dashboard',
   TICKETS: 'tickets',
-  MY_TICKETS: 'my_tickets',
+  REPLY_TICKETS: 'reply_tickets',
   CATEGORIES: 'categories',
   ROLES: 'roles',
   SETTINGS: 'settings',
@@ -136,7 +136,8 @@ export const DATE_FORMAT = {
 export const PAGINATION = {
   DEFAULT_PAGE: 1,
   DEFAULT_PAGE_SIZE: 10,
-  PAGE_SIZE_OPTIONS: ['10', '20', '50', '100'],
+  // flexible size
+  PAGE_SIZE_OPTIONS: ['10', '20', '50', '100', 'All']
 } as const;
 
 // ===== Status Labels =====

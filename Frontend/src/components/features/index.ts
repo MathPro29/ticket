@@ -9,3 +9,9 @@
  * วิธีใช้:
  * export { UserAvatar } from './UserAvatar';
  */
+
+export { default as AnalyticsGraph } from './AnalyticsGraph';
+export { default as PieChartStatus } from './PieChartStatus';
+export { default as RecentTickets } from './RecentTickets';
+export { default as SumCard } from './SumCard';
+export { default as ModalTicketDetail } from './ModalTicketDetail';
