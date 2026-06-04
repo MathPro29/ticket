@@ -67,7 +67,7 @@ func (h *handler) AddMessage(c *gin.Context) {
 	}
 
 	var req dto.CreateHistoryMessageRequest
-	var fileHeader *multipart.FileHeader
+	var fileHeaders []*multipart.FileHeader
 	var link string
 
 	ct := c.GetHeader("Content-Type")
@@ -76,7 +76,14 @@ func (h *handler) AddMessage(c *gin.Context) {
 			responses.ValidationError(c, err)
 			return
 		}
-		fileHeader, _ = c.FormFile("file")
+		if c.Request.MultipartForm != nil {
+			fileHeaders = c.Request.MultipartForm.File["file"]
+		}
+		if len(fileHeaders) == 0 {
+			if fileHeader, err := c.FormFile("file"); err == nil && fileHeader != nil {
+				fileHeaders = []*multipart.FileHeader{fileHeader}
+			}
+		}
 		link = c.PostForm("link")
 	} else {
 		if err := c.ShouldBindJSON(&req); err != nil {
@@ -87,7 +94,7 @@ func (h *handler) AddMessage(c *gin.Context) {
 
 	userEmail, _ := c.Get(middleware.ContextEmail)
 	isAdmin := middleware.IsAdminOrSuperadmin(c)
-	history, err := h.usecase.AddHistoryMessage(c, userID, isAdmin, toString(userEmail), ticketID, req, fileHeader, link)
+	history, err := h.usecase.AddHistoryMessage(c, userID, isAdmin, toString(userEmail), ticketID, req, fileHeaders, link)
 	if err != nil && err.Error() == "ticket not found" {
 		responses.NotFound(c, err.Error())
 		return

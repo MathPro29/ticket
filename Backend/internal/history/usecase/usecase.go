@@ -22,7 +22,7 @@ var (
 
 type HistoryUsecase interface {
 	GetTicketHistory(c *gin.Context, userID uint, isAdmin bool, ticketID uint, attachments []string, closedReason string) (*dto.TicketHistoryResponse, error)
-	AddHistoryMessage(c *gin.Context, userID uint, isAdmin bool, userEmail string, ticketID uint, req dto.CreateHistoryMessageRequest, fileHeader *multipart.FileHeader, link string) (*dto.CleanHistoryMessage, error)
+	AddHistoryMessage(c *gin.Context, userID uint, isAdmin bool, userEmail string, ticketID uint, req dto.CreateHistoryMessageRequest, fileHeaders []*multipart.FileHeader, link string) (*dto.CleanHistoryMessage, error)
 }
 
 type usecase struct {
@@ -83,7 +83,7 @@ func (u *usecase) GetTicketHistory(_ *gin.Context, userID uint, isAdmin bool, ti
 	}, nil
 }
 
-func (u *usecase) AddHistoryMessage(c *gin.Context, userID uint, isAdmin bool, userEmail string, ticketID uint, req dto.CreateHistoryMessageRequest, fileHeader *multipart.FileHeader, link string) (*dto.CleanHistoryMessage, error) {
+func (u *usecase) AddHistoryMessage(c *gin.Context, userID uint, isAdmin bool, userEmail string, ticketID uint, req dto.CreateHistoryMessageRequest, fileHeaders []*multipart.FileHeader, link string) (*dto.CleanHistoryMessage, error) {
 	ticket, err := u.ticketRepo.GetTicketByID(ticketID)
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, errTicketNotFound
@@ -100,44 +100,46 @@ func (u *usecase) AddHistoryMessage(c *gin.Context, userID uint, isAdmin bool, u
 
 	var attachments []models.TicketAttachments
 
-	if fileHeader != nil {
-		contentType := fileHeader.Header.Get("Content-Type")
+	for _, fileHeader := range fileHeaders {
+		if fileHeader != nil {
+			contentType := fileHeader.Header.Get("Content-Type")
 
-		// video files must use link on Google Drive only
-		if strings.Contains(contentType, "video") {
-			return nil, errors.New("video need link on google drive only")
-		}
-
-		// size check depending on file type
-		isImageOrPDF := strings.Contains(contentType, "image") || strings.Contains(contentType, "pdf")
-		if isImageOrPDF {
-			if fileHeader.Size > 10*1024*1024 {
-				return nil, errors.New("file too large limit 10mb")
+			// video files must use link on Google Drive only
+			if strings.Contains(contentType, "video") {
+				return nil, errors.New("video need link on google drive only")
 			}
-		} else {
-			if fileHeader.Size > 5*1024*1024 {
-				return nil, errors.New("file too large limit 5mb")
+
+			// size check depending on file type
+			isImageOrPDF := strings.Contains(contentType, "image") || strings.Contains(contentType, "pdf")
+			if isImageOrPDF {
+				if fileHeader.Size > 10*1024*1024 {
+					return nil, errors.New("file too large limit 10mb")
+				}
+			} else {
+				if fileHeader.Size > 5*1024*1024 {
+					return nil, errors.New("file too large limit 5mb")
+				}
 			}
-		}
 
-		// Upload the file
-		var ctx context.Context = context.Background()
-		if c != nil && c.Request != nil {
-			ctx = c.Request.Context()
-		}
-		uploadResp, err := u.uploadUsecase.UploadFile(ctx, fileHeader)
-		if err != nil {
-			return nil, err
-		}
+			// Upload the file
+			var ctx context.Context = context.Background()
+			if c != nil && c.Request != nil {
+				ctx = c.Request.Context()
+			}
+			uploadResp, err := u.uploadUsecase.UploadFile(ctx, fileHeader)
+			if err != nil {
+				return nil, err
+			}
 
-		attachments = append(attachments, models.TicketAttachments{
-			UserID:   userID,
-			TicketID: ticket.ID,
-			FilePath: uploadResp.FileURL,
-			FileName: uploadResp.FileName,
-			FileSize: uploadResp.Size,
-			FileType: uploadResp.ContentType,
-		})
+			attachments = append(attachments, models.TicketAttachments{
+				UserID:   userID,
+				TicketID: ticket.ID,
+				FilePath: uploadResp.FileURL,
+				FileName: uploadResp.FileName,
+				FileSize: uploadResp.Size,
+				FileType: uploadResp.ContentType,
+			})
+		}
 	}
 
 	if link != "" {

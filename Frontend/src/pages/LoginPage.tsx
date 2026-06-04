@@ -5,11 +5,9 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '@/store';
 import { Input, Button, Checkbox, Card, Typography } from 'antd';
 import { MailOutlined, LockOutlined } from '@ant-design/icons';
-import axios from 'axios';
+import { authService } from '@/services';
 
-import { ROLE_PERMISSIONS } from '@/constants';
-
-const { Title, Text } = Typography;
+const { Title } = Typography;
 
 export function LoginPage() {
   const [loading, setLoading] = useState(false);
@@ -38,62 +36,24 @@ export function LoginPage() {
 
       let res;
       try {
-        res = await axios.post(import.meta.env.VITE_API_BASE_URL + '/admin/login', {
+        res = await authService.login({
           email: data.email,
           password: data.password,
         });
       } catch (err: any) {
-        toast.error(err?.response?.data?.error?.message || 'Invalid username or password');
+        toast.error(err?.message || 'Invalid username or password');
         return;
       }
 
-      if (!res.data || !res.data.success) {
-        toast.error(res?.data?.error?.message || 'Invalid username or password');
-        return;
-      }
-
-      const { accessToken: token, role } = res.data.data;
-      if (!token) {
+      if (!res.accessToken) {
         toast.error('Token not found in login response');
         return;
       }
 
-      // Fetch user profile info
-      const meUrl = role === 'admin' || role === 'superadmin'
-        ? import.meta.env.VITE_API_BASE_URL + '/admin/me'
-        : import.meta.env.VITE_API_BASE_URL + '/auth/me';
-
-      const meRes = await axios.get(meUrl, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!meRes.data || !meRes.data.success) {
-        toast.error('Failed to retrieve user profile');
-        return;
-      }
-
-      const userData = meRes.data.data;
-      const userRole = userData.role || role;
-      const userPermissions = ROLE_PERMISSIONS[userRole] || [];
-
-      const userObj = {
-        id: String(userData.id),
-        username: userData.email,
-        email: userData.email,
-        fullName: `${userData.firstName} ${userData.lastName}`,
-        status: 'active' as const,
-        roles: [{ id: userRole, name: userRole, permissions: userPermissions }],
-        permissions: userPermissions,
-        createdAt: userData.createdAt,
-        updatedAt: userData.updatedAt,
-      };
-
-      // Set auth in store
       useAuthStore.getState().setAuth({
-        accessToken: token,
-        user: userObj,
+        accessToken: res.accessToken,
+        refreshToken: res.refreshToken,
+        user: res.user,
       });
 
       toast.success('Login success');
@@ -205,14 +165,14 @@ export function LoginPage() {
             LOGIN
           </Button>
 
-          <div className="mt-4 text-center">
+          {/* <div className="mt-4 text-center">
             <Text>
               Need an account?{' '}
               <Link to="/register" className="text-blue-500 hover:text-blue-600">
                 Register Now
               </Link>
             </Text>
-          </div>
+          </div> */}
         </form>
       </Card>
     </div>

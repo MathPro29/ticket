@@ -1,10 +1,8 @@
 import { useMemo, useEffect, useState } from 'react';
 import { Outlet, useNavigate, useLocation, Link } from 'react-router-dom';
-import { Layout, Menu, Breadcrumb, Avatar, Dropdown, theme, Button } from 'antd';
+import { Layout, Menu, Breadcrumb, Avatar, Dropdown, theme, Button, type MenuProps } from 'antd';
 import Searchbar from '@/components/global/Searchbar';
-import type { MenuProps } from 'antd';
-import { sample_data } from '@/app/data/SampleData';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, useMutation } from '@tanstack/react-query';
 import NewTicketModal from '@/components/features/NewTicketModal';
 import {
   MenuFoldOutlined,
@@ -19,6 +17,8 @@ import { menuConfig } from '@/routes';
 import { filterMenuByPermissions, getInitials } from '@/utils';
 import type { MenuItem } from '@/types';
 import { ROLE_PERMISSIONS, ROUTES, MENU_KEYS } from '@/constants';
+import { toast } from 'react-toastify';
+import { ticketService } from '@/services';
 
 const { Header, Sider, Content } = Layout;
 
@@ -30,32 +30,32 @@ export function AdminLayout() {
   const [showNewTicketModal, setShowNewTicketModal] = useState(false);
   const queryClient = useQueryClient();
   
-   const handleCreateTicket = (values: any) => {
-    // 1. จำลองการสร้าง ID และ Ticket Number ใหม่
-    const newId = sample_data.length > 0 ? Math.max(...sample_data.map(t => t.id)) + 1 : 1;
-    const padNumber = String(newId).padStart(4, '0');
-    const ticketNo = `CS-${padNumber}`;
-    // 2. สร้างก้อนข้อมูล Ticket ใหม่
-    const newTicket = {
-      id: newId,
-      ticketNo,
-      title: values.title,
-      description: values.description,
-      status: 'Open', // เริ่มต้นสถานะเป็น Open เสมอ
-      priority: values.priority,
-      category: values.category,
-      customer: currentUser?.fullName || 'Anonymous Customer', // ผู้เปิดตั๋ว
-      created_at: new Date().toISOString().split('T')[0], // วันที่ปัจจุบัน
-    };
-    // 3. ทำการ Push เข้าไปใน sample_data (Mock Array)
-    // หมายเหตุ: เนื่องจาก sample_data ถูกประกาศแบบ 'as const' ใน SampleData.tsx
-    // คุณสามารถ cast มันเป็น any เพื่อ push ข้อมูลใหม่เข้าไปได้ครับ
-    (sample_data as any).push(newTicket);
-    console.log('Ticket Created Successfully:', newTicket);
-    // 4. สั่งให้ TanStack Query ล้าง Cache เพื่อให้หน้า All Tickets และ Reply Tickets แสดงตั๋วใหม่นี้
-    queryClient.invalidateQueries();
-    // 5. ปิด Modal
-    setShowNewTicketModal(false);
+  const roles = useAuthStore((state) => state.roles);
+  const isAdmin = roles.includes('admin') || roles.includes('superadmin');
+
+  const createTicketMutation = useMutation({
+    mutationFn: (payload: any) => ticketService.createTicket(payload, isAdmin),
+    onSuccess: () => {
+      toast.success('Ticket created successfully!');
+      queryClient.invalidateQueries({ queryKey: ['tickets'] });
+      queryClient.invalidateQueries({ queryKey: ['reply-tickets'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['analytics'] });
+      queryClient.invalidateQueries({ queryKey: ['recent-tickets'] });
+      setShowNewTicketModal(false);
+    },
+    onError: (error: any) => {
+      const errorMsg =
+        error.response?.data?.error?.message ||
+        error.response?.data?.message ||
+        'Failed to create ticket';
+      toast.error(errorMsg);
+      console.error(error);
+    },
+  });
+
+  const handleCreateTicket = (payload: any) => {
+    createTicketMutation.mutate(payload);
   };
 
 

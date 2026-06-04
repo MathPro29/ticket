@@ -1,7 +1,7 @@
+import { UnderdevPage } from "./UnderdevPage";
+
 export function RolesManagePage() {
     return (
-        <div>
-            <h1>RolesManagePage</h1>
-        </div>
+        <UnderdevPage />
     );
 }

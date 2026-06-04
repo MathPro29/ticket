@@ -1,17 +1,30 @@
 import { useMemo, useState } from 'react';
-import { Input, Tag, Checkbox, Select } from 'antd';
-import { SearchOutlined, FilterOutlined, CalendarOutlined } from '@ant-design/icons';
+import { Tag, Checkbox } from 'antd';
 import { ModalTicketDetail } from '../components/features';
-import { Paginations } from '../components/global';
-import { sample_data } from '../app/data/SampleData';
-import { PAGINATION } from '../constants';
-import { paginateTickets, searchAndFilterTickets, filterTicketsByPriority, sortTicketsByDate } from '@/utils';
+import Paginations from '../components/global/Paginations';
+import FiltersBar from '../components/global/Filtersbar';
+import { useQuery } from '@tanstack/react-query';
+import { useAuthStore } from '@/store';
+import { ticketService } from '@/services';
+import { TableSkeleton } from '../components/global';
+import {
+  useReactTable,
+  getCoreRowModel,
+  getPaginationRowModel,
+  type PaginationState,
+  type ColumnDef,
+} from "@tanstack/react-table";
+import { searchAndFilterTickets, filterTicketsByPriority, sortTicketsByDate } from '@/utils';
 import type { TicketSortOrder } from '@/utils';
 import type { Ticket } from '@/types';
 
-const sortOptions = [
-  { value: 'latest', label: 'Latest first' },
-  { value: 'earliest', label: 'Earliest first' },
+const columns: ColumnDef<Ticket>[] = [
+  { accessorKey: 'ticketNo', header: 'Ticket' },
+  { accessorKey: 'title', header: 'Subject' },
+  { accessorKey: 'status', header: 'Status' },
+  { accessorKey: 'priority', header: 'Priority' },
+  { accessorKey: 'customer', header: 'Customer' },
+  { accessorKey: 'created_at', header: 'Date' },
 ];
 
 const STATUS_CONFIG: Record<string, { color: string; label: string }> = {
@@ -27,8 +40,6 @@ const PRIORITY_CONFIG: Record<string, { color: string; label: string }> = {
 };
 
 export function AllTicketsPage() {
-  const [currentPage, setCurrentPage] = useState<number>(PAGINATION.DEFAULT_PAGE);
-  const pageSize = PAGINATION.DEFAULT_PAGE_SIZE;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
   const [searchText, setSearchText] = useState('');
@@ -36,22 +47,51 @@ export function AllTicketsPage() {
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [sortBy, setSortBy] = useState<TicketSortOrder>('latest');
 
+  const [pagination, setPagination] = useState<PaginationState>({
+    pageIndex: 0, // TanStack เริ่มหน้าแรกที่ 0
+    pageSize: 10,
+  });
+
+  const roles = useAuthStore((state) => state.roles);
+  const isAdmin = roles.includes('admin') || roles.includes('superadmin');
+
+  // ===== โหลดข้อมูลจาก Backend API ด้วย TanStack Query =====
+  const { data: ticketsData, isLoading } = useQuery({
+    queryKey: ['tickets', isAdmin],
+    queryFn: () => ticketService.listTickets(isAdmin),
+  });
+
   // ===== ใช้ global helper สำหรับ search/filter/sort รายการตั๋ว =====
   const filteredTickets = useMemo(() => {
-    const searchedAndStatusTickets = searchAndFilterTickets(sample_data, searchText, statusFilter);
+    const searchedAndStatusTickets = searchAndFilterTickets(ticketsData || [], searchText, statusFilter);
     const filteredByPriorityTickets = filterTicketsByPriority(searchedAndStatusTickets, priorityFilter);
     return sortTicketsByDate(filteredByPriorityTickets, sortBy);
-  }, [searchText, statusFilter, priorityFilter, sortBy]);
+  }, [ticketsData, searchText, statusFilter, priorityFilter, sortBy]);
 
-  // ===== ใช้ global helper สำหรับแบ่งหน้ารายการตั๋ว =====
+  const table = useReactTable({
+    data: filteredTickets,
+    columns,
+    state: {
+      pagination,
+    },
+    onPaginationChange: setPagination,
+    getCoreRowModel: getCoreRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+  });
+
+  // ===== ใช้ data ที่แบ่งหน้าแล้วจาก table instance =====
   const paginatedData = useMemo(() => {
-    return paginateTickets(filteredTickets, currentPage, pageSize);
-  }, [filteredTickets, currentPage, pageSize]);
+    return table.getRowModel().rows.map(row => row.original);
+  }, [table, pagination, filteredTickets]);
 
   const handleRowClick = (ticket: Ticket) => {
     setSelectedTicket(ticket);
     setIsModalOpen(true);
   };
+
+  if (isLoading) {
+    return <TableSkeleton />;
+  }
 
   return (
     <>
@@ -60,60 +100,30 @@ export function AllTicketsPage() {
         <div className="flex justify-between items-center mb-4">
           <h1 className="text-xl font-bold text-gray-800">All Tickets</h1>
           <div className="flex items-center gap-3">
-            <Input
-              placeholder="Search tickets..."
-              prefix={<SearchOutlined className="text-gray-400" />}
-              value={searchText}
-              onChange={(event) => {
-                setSearchText(event.target.value);
-                setCurrentPage(PAGINATION.DEFAULT_PAGE);
+            <FiltersBar
+              onSearchChange={(value) => {
+                setSearchText(value);
+                setPagination(prev => ({ ...prev, pageIndex: 0 }));
               }}
-              className="w-64 rounded-lg"
-              allowClear
-            />
-            <Select
-              value={statusFilter}
-              onChange={(value) => {
-                setStatusFilter(value);
-                setCurrentPage(PAGINATION.DEFAULT_PAGE);
-              }}
-              className="w-40"
-              suffixIcon={<FilterOutlined className="text-gray-400" />}
-              options={[
-                { value: 'all', label: 'All Statuses' },
-                { value: 'Open', label: 'Open' },
-                { value: 'In Progress', label: 'In Progress' },
-                { value: 'Closed', label: 'Closed' },
-              ]}
-            />
-            <Select
-              value={priorityFilter}
-              onChange={(value) => {
-                setPriorityFilter(value);
-                setCurrentPage(PAGINATION.DEFAULT_PAGE);
-              }}
-              className="w-40"
-              suffixIcon={<FilterOutlined className="text-gray-400" />}
-              options={[
-                { value: 'all', label: 'All Priorities' },
-                { value: 'Low', label: 'Low' },
-                { value: 'Medium', label: 'Medium' },
-                { value: 'High', label: 'High' },
-              ]}
-            />
-            <Select
-              value={sortBy}
-              onChange={(value) => {
+              onSortChange={(value) => {
                 setSortBy(value as TicketSortOrder);
-                setCurrentPage(PAGINATION.DEFAULT_PAGE);
+                setPagination(prev => ({ ...prev, pageIndex: 0 }));
               }}
-              className="w-40"
-              suffixIcon={<CalendarOutlined className="text-gray-400" />}
-              options={sortOptions}
+              onStatusChange={(value) => {
+                setStatusFilter(value);
+                setPagination(prev => ({ ...prev, pageIndex: 0 }));
+              }}
+              onPriorityChange={(value) => {
+                setPriorityFilter(value);
+                setPagination(prev => ({ ...prev, pageIndex: 0 }));
+              }}
+              statusFilter={statusFilter}
+              priorityFilter={priorityFilter}
+              sortBy={sortBy}
+              searchText={searchText}
             />
           </div>
         </div>
-
         {/* Ticket List Container */}
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
           {/* List Header */}
@@ -193,16 +203,13 @@ export function AllTicketsPage() {
           })}
         </div>
 
-       <Paginations
-        currentPage={currentPage}
-        total={filteredTickets.length}
-        pageSize={pageSize}
-        onChange={(page) => setCurrentPage(page)}
-       />
-      {/* Modal Ticket Detail */}
-      {isModalOpen && (
-        <ModalTicketDetail ticket={selectedTicket} onClose={() => setIsModalOpen(false)} />
-      )}
+        {/* pagination */}
+        <Paginations table={table} />
+
+        {/* Modal Ticket Detail */}
+        {isModalOpen && (
+          <ModalTicketDetail ticket={selectedTicket} onClose={() => setIsModalOpen(false)} />
+        )}
       </div>
     </>
   );

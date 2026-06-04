@@ -27,7 +27,15 @@ export interface Role {
 
 // ===== Auth Types =====
 export interface LoginRequest {
-  username: string;
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber?: string;
   password: string;
 }
 
@@ -51,7 +59,7 @@ export interface AuthState {
 // ===== API Types =====
 export interface ApiResponse<T> {
   data: T;
-  message: string;
+  message?: string;
   success: boolean;
 }
 
@@ -83,7 +91,23 @@ export interface UserFilterParams extends PaginationParams, SortParams {
 
 // ===== Dashboard Types =====
 export interface DashboardSummary {
-  totalUsers: number;
+  name?: string;
+  roleName?: string;
+  totalTickets: number;
+  totalUsers?: number;
+  totalAdmins?: number;
+  totalClosedTickets: number;
+  totalOpenTickets: number;
+  totalPendingTickets: number;
+  todayNewTicket?: number;
+  todayClosedTicket?: number;
+  todayInProgressTicket?: number;
+  todayTickets?: number;
+  todayClosed?: number;
+  todayInProgress?: number;
+  newMessageCount?: number;
+  unreadMessageCount?: number;
+  totalMessageCount?: number;
   activeUsers: number;
   newUsersThisMonth: number;
   departments: number;
@@ -152,9 +176,54 @@ export interface Ticket {
   title: string;
   description: string;
   status: string;
+  statusId?: number;
   priority: string;
+  priorityId?: number;
   category: string;
+  categoryId?: number;
   customer: string;
+  userId?: number;
   created_at: string;
+  createdAt?: string;
   attachment?: string;
+  closedReason?: string;
+  updatedAt?: string;
+}
+
+export interface Category {
+  id: number;
+  categoryName: string;
+}
+
+export interface TicketCreateRequest {
+  title: string;
+  description: string;
+  categoryId: number;
+  priorityId: number;
+  statusId: number;
+  userId?: number | string;
+}
+
+export interface TicketStatusUpdateRequest {
+  statusId: number;
+  closedReason?: string;
+}
+
+export interface TicketHistoryMessage {
+  id: number;
+  createdAt: string;
+  userId: number;
+  userEmail: string;
+  ticketDescription: string;
+  attachmentsR2?: string;
+  attachmentsGdrive?: string;
+  action?: string;
+  closedReason?: string;
+}
+
+export interface TicketHistoryResponse {
+  ticketTitle: string;
+  ticketNumber: string;
+  histories: TicketHistoryMessage[];
+  closedReason?: string;
 }

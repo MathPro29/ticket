@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 import { useNavigate, Link } from 'react-router-dom';
 import { Input, Button, Card, Typography, Checkbox } from 'antd';
 import { UserOutlined, PhoneOutlined, MailOutlined, LockOutlined } from '@ant-design/icons';
-import axios from 'axios';
+import { authService } from '@/services';
 
 const { Title, Text } = Typography;
 
@@ -35,30 +35,24 @@ export function RegisterPage() {
   const onSubmit = async (data: any) => {
     try {
       setLoading(true);
+
       if (Object.values(data).every((value) => value !== '' && value !== null)) {
-        const { confirmPassword, ...payload } = data;
+        const { confirmPassword, agreeToTerms, ...payload } = data;
+        void confirmPassword;
+        void agreeToTerms;
 
-        const res = await axios.post(import.meta.env.VITE_API_BASE_URL + '/auth/register', {
-          ...payload,
-        });
+        await authService.register(payload);
 
-        if (res.status === 201 || res.status === 200 || res.data?.status === 'ok') {
-          toast.success('สมัครสมาชิกสำเร็จ');
-          reset();
-          setTimeout(() => {
-            navigate('/login');
-          }, 1000);
-        } else {
-          toast.error(res.data?.error || 'สมัครสมาชิกไม่สำเร็จ');
-        }
+        toast.success('สมัครสมาชิกสำเร็จ');
+        reset();
+        setTimeout(() => {
+          navigate('/login');
+        }, 1000);
       } else {
         toast.error('กรุณากรอกข้อมูลให้ครบถ้วน');
       }
     } catch (error: any) {
-      const errorMsg =
-        error.response?.data?.error ||
-        error.response?.data?.message ||
-        'เกิดข้อผิดพลาดในการเชื่อมต่อ';
+      const errorMsg = error.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ';
       toast.error(errorMsg);
       console.error(error);
     } finally {
@@ -68,10 +62,8 @@ export function RegisterPage() {
 
   return (
     <div className="max-w-[500px] mx-auto my-[40px] px-4">
-
       <Card className="shadow-md rounded-lg">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-
           <div className="text-center mb-6">
             <Title level={2} className="!mb-1">
               Create an Account
@@ -246,8 +238,7 @@ export function RegisterPage() {
               </span>
             )}
           </div>
-          
-          {/* agree to terms and conditions */}
+
           <div className="flex items-center">
             <Controller
               name="agreeToTerms"
@@ -278,13 +269,13 @@ export function RegisterPage() {
             Register
           </Button>
           <div className="text-center mb-6">
-        <Text type="secondary">
-          Already have an account?{' '}
-          <Link to="/login" className="text-blue-500 hover:text-blue-600">
-            Login
-          </Link>
-        </Text>
-      </div>
+            <Text type="secondary">
+              Already have an account?{' '}
+              <Link to="/login" className="text-blue-500 hover:text-blue-600">
+                Login
+              </Link>
+            </Text>
+          </div>
         </form>
       </Card>
     </div>

@@ -2,6 +2,7 @@ import axios from 'axios';
 import type { InternalAxiosRequestConfig, AxiosResponse, AxiosError } from 'axios';
 import { useAuthStore } from '@/store';
 import { ROUTES } from '@/constants';
+import { getCookie } from '@/utils';
 
 // ===== Axios Instance =====
 const apiClient = axios.create({
@@ -15,9 +16,13 @@ const apiClient = axios.create({
 // ===== Request Interceptor =====
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const { accessToken } = useAuthStore.getState();
+    const accessToken = useAuthStore.getState().accessToken || getCookie('accessToken');
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
+      config.headers['Authorization'] = `Bearer ${accessToken}`;
+      if (config.headers && typeof config.headers.set === 'function') {
+        config.headers.set('Authorization', `Bearer ${accessToken}`);
+      }
     }
     return config;
   },

@@ -1,17 +1,19 @@
 import React from 'react';
-import { Input, Select } from 'antd';
-import { CalendarOutlined, FilterOutlined, SearchOutlined } from '@ant-design/icons';
+import { Input, Select, Button } from 'antd';
+import { CalendarOutlined, FilterOutlined, SearchOutlined, RedoOutlined } from '@ant-design/icons';
 
 // ===== ประเภทข้อมูล Props ของ Filtersbar =====
 interface FiltersbarProps {
-  searchText: string;
   onSearchChange: (value: string) => void;
-  statusFilter: string;
   onStatusChange: (value: string) => void;
-  sortBy: string;
   onSortChange: (value: string) => void;
-  priorityFilter: string;
   onPriorityChange: (value: string) => void;
+  setCurrentPage?: (page: number) => void;
+  currentPage?: number;
+  statusFilter: string;
+  priorityFilter: string;
+  sortBy: string;
+  searchText: string;
 }
 
 // ===== ตัวเลือกสถานะตั๋ว พร้อมจุดสี =====
@@ -138,6 +140,21 @@ const Filtersbar: React.FC<FiltersbarProps> = ({
         style={{ borderRadius: '8px' }}
         options={sortOptions}
       />
+
+      {/* ===== Reset button ===== */}
+      <Button
+        type="default"
+        onClick={() => {
+          onSearchChange('');
+          onStatusChange('all');
+          onSortChange('latest');
+          onPriorityChange('all');
+        }}
+        icon={<RedoOutlined />}
+        className="reset-btn h-9 w-28 bg-red-500 hover:bg-red-600 text-white rounded-lg"
+      >
+        Reset
+      </Button>
     </div>
   );
 };

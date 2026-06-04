@@ -1,18 +1,32 @@
 import { Line } from '@ant-design/plots';
+import { useQuery } from '@tanstack/react-query';
+import { useAuthStore } from '@/store';
+import { ticketService } from '@/services';
+import type { Ticket } from '@/types';
+import dayjs from 'dayjs';
 
 const AnalyticsGraph = () => {
-  const data = [
-    { day: 'Mon', value: 12 },
-    { day: 'Tue', value: 19 },
-    { day: 'Wed', value: 15 },
-    { day: 'Thu', value: 25 },
-    { day: 'Fri', value: 22 },
-    { day: 'Sat', value: 10 },
-    { day: 'Sun', value: 8 },
-  ];
+  const roles = useAuthStore((state) => state.roles);
+  const isAdmin = roles.includes('admin') || roles.includes('superadmin');
+
+  const { data: tickets = [], isLoading } = useQuery<Ticket[]>({
+    queryKey: ['all-tickets-analytics', isAdmin],
+    queryFn: () => ticketService.listTickets(isAdmin),
+  });
+
+  // Group tickets created in the last 7 days
+  const last7DaysData = Array.from({ length: 7 }).map((_, i) => {
+    const d = dayjs().subtract(6 - i, 'day');
+    const dayStr = d.format('DD MMM');
+    const count = tickets.filter((t: any) => {
+      if (!t.createdAt) return false;
+      return dayjs(t.createdAt).isSame(d, 'day');
+    }).length;
+    return { day: dayStr, value: count };
+  });
 
   const config = {
-    data,
+    data: last7DaysData,
     xField: 'day',
     yField: 'value',
     height: 240,
@@ -32,15 +46,14 @@ const AnalyticsGraph = () => {
 
   return (
     <div className="w-full p-2">
-      <div className='flex justify-between items-center'>
-        <h3 className="text-base font-semibold text-gray-800 mb-4">Ticket Analytics</h3>
-        <select className='border rounded-lg px-2 py-1' name="" id="">
-          <option value="">Week</option>
-          <option value="">Month</option>
-          <option value="">Year</option>
-        </select>
+      <div className="flex justify-between items-center">
+        <h3 className="text-base font-semibold text-gray-800 mb-4">Ticket Analytics (Last 7 Days)</h3>
       </div>
-      <Line {...config} />
+      {isLoading ? (
+        <div className="h-[240px] flex items-center justify-center text-gray-500">Loading...</div>
+      ) : (
+        <Line {...config} />
+      )}
     </div>
   );
 };

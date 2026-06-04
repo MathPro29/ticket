@@ -1,45 +1,29 @@
-import { Pagination } from 'antd'
-import { PAGINATION } from '../../constants'
+import { Pagination } from 'antd';
+import type { Table } from "@tanstack/react-table";
 
-type PaginationsProps = {
-  currentPage: number;
-  total: number;
-  pageSize?: number;
-  onChange: (page: number, pageSize: number) => void;
-};
-
-export const Paginations = ({
-  currentPage,
-  total,
-  pageSize = PAGINATION.DEFAULT_PAGE_SIZE,
-  onChange,
-}: PaginationsProps) => {
-  const startIndex = total === 0 ? 0 : (currentPage - 1) * pageSize + 1;
-  const endIndex = Math.min(currentPage * pageSize, total);
-
-  return (
-    <>
-     {/* Pagination */}
-        <div className="flex justify-between items-center mt-4">
-          <span className="text-sm text-gray-500">
-            Showing {startIndex} - {endIndex} of {total} tickets
-          </span>
-          <Pagination
-            current={currentPage}
-            total={total}
-            pageSize={pageSize}
-            onChange={onChange}
-            size="small"
-            showSizeChanger={false}
-            showTotal={(total) => (
-              <span className="text-sm text-gray-500">
-                Total {total} items
-              </span>
-            )}
-          />
-        </div>
-      </>
-  )
+interface PaginationsProps<TData> {
+  table: Table<TData>;
 }
 
-export default Paginations
+export default function Paginations<TData>({ table }: PaginationsProps<TData>) {
+  const { pageIndex, pageSize } = table.getState().pagination;
+  const total = table.getFilteredRowModel().rows.length;
+
+  return (
+    <div className="flex justify-end pt-3 pr-4 pb-3">
+      <Pagination
+        current={pageIndex + 1}
+        pageSize={pageSize}
+        total={total}
+        showTotal={(t) => `Total ${t} items`}
+        onChange={(page, size) => {
+          table.setPageIndex(page - 1);
+          table.setPageSize(size);
+        }}
+        showSizeChanger
+        showQuickJumper={false}
+        pageSizeOptions={[10, 20, 30, 50]}
+      />
+    </div>
+  );
+}

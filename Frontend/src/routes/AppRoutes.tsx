@@ -4,7 +4,7 @@ import LoadingBar, { type LoadingBarRef } from 'react-top-loading-bar';
 import { AuthLayout, AdminLayout } from '@/layouts';
 import { ProtectedRoute, GuestRoute } from '@/routes/ProtectedRoute';
 import { adminRoutes } from '@/routes/routes';
-import { LoginPage, NotFoundPage, RegisterPage } from '@/pages';
+import { LoginPage, NotFoundPage, UnderdevPage } from '@/pages';
 import { ROUTES } from '@/constants';
 
 // ===== Route Change Loading Bar =====
@@ -48,14 +48,14 @@ export function AppRoutes() {
               </GuestRoute>
             }
           />
-          <Route
+          {/* <Route
             path={ROUTES.REGISTER}
             element={
               <GuestRoute>
                 <RegisterPage />
               </GuestRoute>
             }
-          />
+          /> */}
         </Route>
 
         {/* Protected Admin Routes - generate จาก config */}
@@ -88,6 +88,9 @@ export function AppRoutes() {
 
         {/* 404 - standalone (ไม่ใช้ admin layout) */}
         <Route path={ROUTES.NOT_FOUND} element={<NotFoundPage />} />
+
+        {/* underdev - standalone (ไม่ใช้ admin layout) */}
+        <Route path={ROUTES.UNDERDEV} element={<UnderdevPage />} />
 
         {/* Redirect root to dashboard */}
         <Route path="/" element={<Navigate to={ROUTES.DASHBOARD} replace />} />

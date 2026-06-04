@@ -2,6 +2,8 @@ package main
 
 import (
 	"log"
+	"net"
+	"net/url"
 	"os"
 	"ticket-system-api/configs"
 	"ticket-system-api/middleware"
@@ -26,10 +28,12 @@ func main() {
 	router := gin.Default()
 
 	config := cors.DefaultConfig()
-	config.AllowOrigins = []string{"http://localhost:3000"}
 	config.AllowMethods = []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
 	config.AllowHeaders = []string{"Origin", "Content-Type", "Authorization"}
 	config.AllowCredentials = true
+	config.AllowOriginFunc = func(origin string) bool {
+		return isAllowedOrigin(origin)
+	}
 	router.Use(cors.New(config))
 
 	router.Use(middleware.RequestID())
@@ -56,4 +60,24 @@ func main() {
 	if err := router.Run(":" + env.AppPort); err != nil {
 		log.Fatalf("server stopped: %v", err)
 	}
+}
+
+func isAllowedOrigin(origin string) bool {
+	u, err := url.Parse(origin)
+	if err != nil {
+		return false
+	}
+	hostname := u.Hostname()
+
+	// Allow localhost, loopback, and local network IPs
+	if hostname == "localhost" || hostname == "127.0.0.1" || hostname == "::1" {
+		return true
+	}
+
+	ip := net.ParseIP(hostname)
+	if ip != nil {
+		return ip.IsPrivate() || ip.IsLoopback()
+	}
+
+	return false
 }

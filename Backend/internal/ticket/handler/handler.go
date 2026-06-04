@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"log"
+	"mime/multipart"
 	"net/http"
 	"strconv"
 	"strings"
@@ -85,10 +86,18 @@ func (h *handler) Create(c *gin.Context) {
 	isAdmin := middleware.IsAdminOrSuperadmin(c)
 	log.Printf("[DEBUG] CreateTicket: userID=%d, isAdmin=%t, req.UserID=%d", userID, isAdmin, req.UserID)
 
-	fileHeader, _ := c.FormFile("file")
+	var fileHeaders []*multipart.FileHeader
+	if c.Request.MultipartForm != nil {
+		fileHeaders = c.Request.MultipartForm.File["file"]
+	}
+	if len(fileHeaders) == 0 {
+		if fileHeader, err := c.FormFile("file"); err == nil && fileHeader != nil {
+			fileHeaders = []*multipart.FileHeader{fileHeader}
+		}
+	}
 	link := req.Link
 
-	ticket, err := h.usecase.Create(c, userID, isAdmin, toString(userEmail), req, fileHeader, link)
+	ticket, err := h.usecase.Create(c, userID, isAdmin, toString(userEmail), req, fileHeaders, link)
 	if err != nil {
 		errMsg := err.Error()
 		if errMsg == "title is required" ||
@@ -189,6 +198,7 @@ func (h *handler) List(c *gin.Context) {
 
 	tickets, err := h.usecase.List(c)
 	if err != nil {
+		log.Printf("[ERROR] ListTickets failed: %v", err)
 		responses.InternalError(c)
 		return
 	}
@@ -209,6 +219,7 @@ func (h *handler) GetMyTickets(c *gin.Context) {
 
 	tickets, err := h.usecase.GetMyTickets(c, userID)
 	if err != nil {
+		log.Printf("[ERROR] GetMyTickets failed: userID=%d err=%v", userID, err)
 		responses.InternalError(c)
 		return
 	}

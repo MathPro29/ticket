@@ -20,3 +20,4 @@ export {
   getTotalPages,
 } from './ticketFilters';
 export type { TicketSortOrder } from './ticketFilters';
+export { getCookie, setCookie, eraseCookie } from './cookie';

@@ -13,16 +13,16 @@ interface TicketReplyCardProps {
 
 // ===== สีของสถานะตั๋ว =====
 const STATUS_CONFIG: Record<string, { color: string; bg: string }> = {
-  Open: { color: '#ff3d89', bg: '#fff0f6' },
-  'In Progress': { color: '#1890ff', bg: '#e6f7ff' },
-  Closed: { color: '#00be8f', bg: '#f6ffed' },
+  Open: { color: '#f43f5e', bg: '#fff1f2' },
+  'In Progress': { color: '#3b82f6', bg: '#eff6ff' },
+  Closed: { color: '#10b981', bg: '#ecfdf5' },
 };
 
 // ===== สีของระดับความสำคัญ =====
 const PRIORITY_CONFIG: Record<string, string> = {
-  High: 'red',
-  Medium: 'orange',
-  Low: 'blue',
+  High: '#ef4444',
+  Medium: '#f59e0b',
+  Low: '#6366f1',
 };
 
 // ===== ฟังก์ชันช่วยดึงสีสถานะ =====
@@ -43,16 +43,16 @@ const TicketReplyCard: React.FC<TicketReplyCardProps> = ({ ticket, isActive, onC
   return (
     <div
       onClick={onClick}
-      className={`w-full border rounded-lg p-4 transition cursor-pointer flex flex-col gap-2 ${
+      className={`w-full border rounded-xl p-4 transition-all duration-200 cursor-pointer flex flex-col gap-2 ${
         isActive
-          ? 'border-[#4e56c0] bg-[#f7f8ff] shadow-sm'
-          : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50/60'
+          ? 'border-indigo-400 bg-indigo-50/50 shadow-sm ring-1 ring-indigo-200'
+          : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60 hover:shadow-sm'
       }`}
     >
       {/* ===== แถวบน แสดงเลขตั๋ว priority และวันที่ ===== */}
       <div className="flex justify-between items-center w-full">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono font-bold text-gray-600 bg-gray-100 px-2 py-0.5 rounded">
+          <span className="text-xs font-mono font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
             {ticket.ticketNo}
           </span>
           <Tag color={priorityColor} className="text-[10px] uppercase font-bold border-0 px-1.5 py-0 rounded m-0">
@@ -67,7 +67,7 @@ const TicketReplyCard: React.FC<TicketReplyCardProps> = ({ ticket, isActive, onC
       </div>
 
       {/* ===== ชื่อเรื่องของตั๋ว ===== */}
-      <h3 className={`text-sm font-semibold truncate ${isActive ? 'text-[#4e56c0]' : 'text-gray-800'}`}>
+      <h3 className={`text-sm font-semibold truncate ${isActive ? 'text-indigo-700' : 'text-slate-800'}`}>
         {ticket.title}
       </h3>
 

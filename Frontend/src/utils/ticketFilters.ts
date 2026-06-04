@@ -51,8 +51,8 @@ export function filterTicketsByPriority(tickets: readonly Ticket[], priorityFilt
 // ===== ฟังก์ชันช่วยเรียงลำดับตั๋วตามวันที่สร้าง =====
 export function sortTicketsByDate(tickets: readonly Ticket[], sortBy: TicketSortOrder) {
   return [...tickets].sort((a, b) => {
-    const timeA = dayjs(a.created_at).valueOf();
-    const timeB = dayjs(b.created_at).valueOf();
+    const timeA = dayjs(a.createdAt || a.created_at).valueOf();
+    const timeB = dayjs(b.createdAt || b.created_at).valueOf();
 
     return sortBy === 'latest' ? timeB - timeA : timeA - timeB;
   });

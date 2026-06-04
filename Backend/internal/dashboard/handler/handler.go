@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"log"
 	"ticket-system-api/internal/dashboard/usecase"
 	"ticket-system-api/middleware"
 	"ticket-system-api/responses"
@@ -19,6 +20,7 @@ func NewHandler(usecase usecase.DashboardUsecase) *Handler {
 func (h *Handler) AdminDashboard(c *gin.Context) {
 	data, err := h.usecase.AdminDashboard()
 	if err != nil {
+		log.Printf("[ERROR] AdminDashboard failed: %v", err)
 		responses.Error(c, "INTERNAL_ERROR", "failed to get admin dashboard", err)
 		return
 	}
@@ -34,6 +36,7 @@ func (h *Handler) UserDashboard(c *gin.Context) {
 
 	data, err := h.usecase.UserDashboard(userID)
 	if err != nil {
+		log.Printf("[ERROR] UserDashboard failed: userID=%d err=%v", userID, err)
 		responses.Error(c, "INTERNAL_ERROR", "failed to get user dashboard", err)
 		return
 	}

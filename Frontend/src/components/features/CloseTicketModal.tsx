@@ -1,6 +1,7 @@
 
 import { Divider, Input, Modal } from 'antd';
 import { useState } from 'react';
+import { toast } from 'react-toastify';
 
 const { TextArea } = Input;
 
@@ -14,6 +15,11 @@ const CloseTicketModal = ({ open, onClose, onConfirm }: CloseTicketModalProps) =
   const [value, setValue] = useState('');
 
   const handleOk = () => {
+    // if not provide reason show error and disable ok button
+    if (!value) {
+      toast.error("Please provide a reason for closing the ticket.");
+      return;
+    }
     onConfirm(value);
     setValue('');
   };
@@ -33,7 +39,7 @@ const CloseTicketModal = ({ open, onClose, onConfirm }: CloseTicketModalProps) =
         okText="Close"
         cancelText="Cancel"
         okType="primary"
-        okButtonProps={{ danger: true }}
+        okButtonProps={{ danger: true, disabled: !value }}
       >
         <div>
           Please provide the reason for closing the ticket.

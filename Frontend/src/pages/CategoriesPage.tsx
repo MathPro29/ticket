@@ -1,7 +1,7 @@
-
+import { UnderdevPage } from "./UnderdevPage";
 
 export function CategoriesPage() {
-  return (
-    <div>CategoriesPage</div>
-  );
+    return (
+        <UnderdevPage />
+    );
 }

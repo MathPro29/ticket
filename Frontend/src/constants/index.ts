@@ -1,7 +1,7 @@
 // ===== Route Paths =====
 export const ROUTES = {
   LOGIN: '/login',
-  REGISTER: '/register',
+  // REGISTER: '/register',
   DASHBOARD: '/dashboard',
   TICKETS: '/all-tickets',
   REPLY_TICKETS: '/reply-tickets',
@@ -16,6 +16,7 @@ export const ROUTES = {
   LOGOUT: '/logout',
   FORBIDDEN: '/403',
   NOT_FOUND: '/404',
+  UNDERDEV: '/underdev',
 } as const;
 
 // ===== Permission Keys =====
@@ -83,29 +84,38 @@ export const MENU_KEYS = {
 export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: '/auth/login',
+    ADMIN_LOGIN: '/admin/login',
     LOGOUT: '/auth/logout',
-    REFRESH: '/auth/refresh',
+    REFRESH: '/auth/refresh-token',
     ME: '/auth/me',
+    ADMIN_ME: '/admin/me',
+    // REGISTER: '/auth/register',
   },
   TICKETS: {
-    MY: '/ticket/my',
+    MY: '/ticket/my/',
     MY_DASHBOARD: '/ticket/my/dashboard',
     MY_DETAIL: (id: string) => `/ticket/my/${id}`,
     MY_HISTORY: (id: string) => `/ticket/my/${id}/history`,
-    ADMIN: '/ticket/admin',
+    ADMIN: '/ticket/admin/',
+    ADMIN_DASHBOARD: '/admin/dashboard/',
     ADMIN_DETAIL: (id: string) => `/ticket/admin/${id}`,
     ADMIN_HISTORY: (id: string) => `/ticket/admin/${id}/history`,
     BULK_UPDATE: '/ticket/admin/bulk-update-status',
   },
   CATEGORIES: {
-    LIST: '/category',
-    CREATE: '/category',
+    LIST: '/category/',
+    CREATE: '/admin/category/create-category',
     DETAIL: (id: string) => `/category/${id}`,
+    UPDATE: (id: string) => `/admin/category/update-category/${id}`,
+    DELETE: (id: string) => `/admin/category/delete-category/${id}`,
   },
   ROLES: {
     LIST: '/roles',
     CREATE: '/roles',
     DETAIL: (id: string) => `/roles/${id}`,
+  },
+  USERS: {
+    ADMIN_LIST: '/admin/show-users',
   },
   SETTINGS: {
     GET: '/settings',

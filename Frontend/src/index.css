@@ -117,7 +117,8 @@ body {
 /* Hover: พื้นหลังม่วงอ่อนเฉพาะแถวเมนู */
 .ant-menu-dark .ant-menu-item:hover,
 .ant-menu-dark .ant-menu-submenu-title:hover {
-  background: #888ff4 !important;
+  background: #d5d5d5 !important;
+  color: #8c8c8c !important;
 }
 /* Hover: ตัวหนังสือ/ไอคอนสีขาว — ไม่ใส่ background ให้ icon */
 .ant-menu-dark .ant-menu-item:hover .ant-menu-item-icon,
@@ -125,7 +126,7 @@ body {
 .ant-menu-dark .ant-menu-item:hover .anticon,
 .ant-menu-dark .ant-menu-submenu-title:hover .anticon {
   background: transparent !important;
-  color: white !important;
+  color: #8c8c8c !important;
 }
 
 /* ป้องกันการคลิก/Hover ที่ menu type=group */
@@ -225,6 +226,12 @@ body {
 /* TextArea min-height */
 .ant-input-textarea textarea {
   min-height: 80px !important;
+}
+
+.reset-btn:hover {
+  background: transparent !important;
+  color: red !important;
+  border-color: red !important;
 }
 
 /* ===== Page Transition ===== */
